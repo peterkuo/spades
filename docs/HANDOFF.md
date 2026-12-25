@@ -23,7 +23,7 @@
 - 避坑項目全數通過：無 `location.reload`（含註解）、無裸寫儲存鍵註解、無 `src=`/`href=` 變數名、`app.js` 無 `data-text="browserUpdates"`、`directory-names.json` 避開與 `spades` 同名（`en: "Spades Classic"`, `fr: "Atout Pique"`, `tr: "Maça Ası"`）、零 `-0`、無 BOM UTF-8。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 待發布結果更新（將於本輪 `gh` 嘗試後更新）。
+- **待總控窗口同步**：本機 `catalog.mjs --add/--refresh` 因 Local 清單服務（port 4417）未啟動回傳 `fetch failed`；GitHub 公開目錄 `webApps` 目前由 `polish-r2-webApps` 持有寫入鎖，請於該批次釋放後執行首次收錄並同步 `webApps.html`。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -41,11 +41,14 @@ node tools/test-e2e-edge.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 目的地：`https://github.com/peterkuo/spades`（公開，`main` 根目錄啟用 Pages），正式網址：`https://peterkuo.github.io/spades/`。
-- （待 `gh repo create` 結果補註）
+- 儲存庫：`https://github.com/peterkuo/spades`（公開，預設分支 `main`）
+- 初始發布提交：`8fbd97bf493d66b510402e312f5433dd002f22b1`（`LOCAL === REMOTE` 已比對一致）
+- Pages 來源：`main` / `/`（`https_enforced: true`，`gh api -X POST repos/peterkuo/spades/pages` 已啟用，觸發首次部署）
+- 正式網址：`https://peterkuo.github.io/spades/`
 
 ## 如何查核線上版本與本機待發布內容
-- 將於提交／推送後更新最新雜湊與狀態。
+- 正式站：`https://peterkuo.github.io/spades/version.js`（預期 `const RELEASE = 'v001';`）
+- 檢查部署：`gh api repos/peterkuo/spades/pages/builds --jq '.[0] | {status, commit, updated_at, error}'`
 
 ## 統計、搜尋驗證及索引狀態
 - `site.js` 已配置 GoatCounter 正式站條件（`https://taione.goatcounter.com/count?p=/spades/&t=spades`），本機／離線不送請求。
