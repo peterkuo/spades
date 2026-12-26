@@ -58,10 +58,16 @@ const _baseEn = {
   "scoreMulti": "Multiplayer record (saved locally)",
   "teamNS": "NS (You)",
   "teamEW": "EW (Opp)",
+  "teamNSBase": "NS",
+  "teamEWBase": "EW",
+  "teamOppTag": "Opp",
+  "teamSelfFmt": "{team} · {seat}",
+  "teamOppFmt": "{team} ({opp})",
   "seat0": "South",
   "seat1": "West",
   "seat2": "North",
   "seat3": "East",
+  "seatSelf": "{seat} (You)",
   "roleHuman": "Human",
   "roleAI": "AI",
   "roleSpec": "Spec",
@@ -306,10 +312,16 @@ const _overrides = {
     "scoreMulti": "多人戰績（本機保存）",
     "teamNS": "南北（我方）",
     "teamEW": "東西（對手）",
-    "seat0": "南",
-    "seat1": "西",
-    "seat2": "北",
-    "seat3": "東",
+    "teamNSBase": "南北",
+    "teamEWBase": "東西",
+    "teamOppTag": "對手",
+    "teamSelfFmt": "{team} · {seat}",
+    "teamOppFmt": "{team}（{opp}）",
+    "seat0": "南家",
+    "seat1": "西家",
+    "seat2": "北家",
+    "seat3": "東家",
+    "seatSelf": "{seat}（你）",
     "roleHuman": "真人",
     "roleAI": "電腦",
     "roleSpec": "觀戰",
@@ -549,7 +561,13 @@ const _overrides = {
     "resetScores": "归零",
     "teamNS": "南北（我方）",
     "teamEW": "东西（对手）",
-    "seat0": "南", "seat1": "西", "seat2": "北", "seat3": "东",
+    "teamNSBase": "南北",
+    "teamEWBase": "东西",
+    "teamOppTag": "对手",
+    "teamSelfFmt": "{team} · {seat}",
+    "teamOppFmt": "{team}（{opp}）",
+    "seat0": "南家", "seat1": "西家", "seat2": "北家", "seat3": "东家",
+    "seatSelf": "{seat}（你）",
     "roleHuman": "真人", "roleAI": "电脑", "roleSpec": "观战",
     "bagsLabel": "沙包", "bidLabel": "叫墩", "wonLabel": "已吃",
     "nilLabel": "零墩", "blindNilLabel": "盲零",
@@ -569,6 +587,8 @@ const _overrides = {
     "checkUpdate": "更新を確認してインストール", "updates": "更新するには「更新を確認してインストール」を選択してください。",
     "downloadHelp": "現在の版をオフライン HTML として保存します。", "fixedVersion": "この HTML はオンラインでも自動更新されません。",
     "moreApps": "TaiOne の他のアプリを見る ↗", "language": "言語", "auto": "自動", "help": "ヘルプ", "close": "閉じる",
+    "teamNSBase": "南北", "teamEWBase": "東西", "teamOppTag": "相手", "teamOppFmt": "{team}（{opp}）",
+    "seat0": "南", "seat1": "西", "seat2": "北", "seat3": "東", "seatSelf": "{seat}（あなた）",
     "share": "共有", "download": "オフライン HTML を保存", "moveRecord": "打牌記録", "puzzles": "詰み問題", "accept": "承認", "decline": "拒否"
   },
   "ko": {
@@ -579,6 +599,8 @@ const _overrides = {
     "checkUpdate": "업데이트 확인 및 설치", "updates": "“업데이트 확인 및 설치”를 선택해 앱을 업데이트하세요.",
     "downloadHelp": "현재 버전을 오프라인 HTML 파일로 저장합니다.", "fixedVersion": "이 HTML 파일은 온라인에서도 자동 업데이트되지 않습니다.",
     "moreApps": "TaiOne의 다른 앱 보기 ↗", "language": "언어", "auto": "자동", "help": "도움말", "close": "닫기",
+    "teamNSBase": "남북", "teamEWBase": "동서", "teamOppTag": "상대",
+    "seat0": "남", "seat1": "서", "seat2": "북", "seat3": "동", "seatSelf": "{seat} (나)",
     "share": "공유", "download": "오프라인 HTML 저장", "moveRecord": "기록", "puzzles": "퍼즐", "accept": "수락", "decline": "거절"
   },
   "es": {
@@ -589,6 +611,8 @@ const _overrides = {
     "checkUpdate": "Buscar e instalar actualizaciones", "updates": "Usa “Buscar e instalar actualizaciones” para actualizar.",
     "downloadHelp": "Guarda la versión actual como archivo HTML sin conexión.", "fixedVersion": "Este archivo HTML no se actualiza solo.",
     "moreApps": "Explorar otras apps de TaiOne ↗", "language": "Idioma", "auto": "Automático", "help": "Ayuda", "close": "Cerrar",
+    "teamNSBase": "NS", "teamEWBase": "EO", "teamOppTag": "Rival",
+    "seat0": "Sur", "seat1": "Oeste", "seat2": "Norte", "seat3": "Este", "seatSelf": "{seat} (Tú)",
     "share": "Compartir", "download": "Descargar HTML sin conexión"
   },
   "pt": {
@@ -599,6 +623,8 @@ const _overrides = {
     "checkUpdate": "Verificar e instalar atualizações", "updates": "Selecione “Verificar e instalar atualizações” para atualizar.",
     "downloadHelp": "Salva a versão atual como arquivo HTML off-line.", "fixedVersion": "Este arquivo HTML nunca se atualiza sozinho.",
     "moreApps": "Ver outros apps de TaiOne ↗", "language": "Idioma", "auto": "Automático", "help": "Ajuda", "close": "Fechar",
+    "teamNSBase": "NS", "teamEWBase": "LO", "teamOppTag": "Adv.",
+    "seat0": "Sul", "seat1": "Oeste", "seat2": "Norte", "seat3": "Leste", "seatSelf": "{seat} (Você)",
     "share": "Compartilhar", "download": "Baixar HTML off-line"
   },
   "fr": {
@@ -609,6 +635,8 @@ const _overrides = {
     "checkUpdate": "Vérifier et installer les mises à jour", "updates": "Utilisez « Vérifier et installer les mises à jour ».",
     "downloadHelp": "Enregistre la version actuelle en fichier HTML hors ligne.", "fixedVersion": "Ce fichier HTML ne se met jamais à jour seul.",
     "moreApps": "Autres applications par TaiOne ↗", "language": "Langue", "auto": "Automatique", "help": "Aide", "close": "Fermer",
+    "teamNSBase": "NS", "teamEWBase": "EO", "teamOppTag": "Adv.",
+    "seat0": "Sud", "seat1": "Ouest", "seat2": "Nord", "seat3": "Est", "seatSelf": "{seat} (Vous)",
     "share": "Partager", "download": "Télécharger HTML hors ligne"
   },
   "de": {
@@ -619,6 +647,8 @@ const _overrides = {
     "checkUpdate": "Updates prüfen und installieren", "updates": "Wähle „Updates prüfen und installieren“ zum Aktualisieren.",
     "downloadHelp": "Speichert diese Version als Offline-HTML-Datei.", "fixedVersion": "Diese HTML-Datei aktualisiert sich nie automatisch.",
     "moreApps": "Weitere Apps von TaiOne ↗", "language": "Sprache", "auto": "Automatisch", "help": "Hilfe", "close": "Schließen",
+    "teamNSBase": "NS", "teamEWBase": "OW", "teamOppTag": "Gegner",
+    "seat0": "Süd", "seat1": "West", "seat2": "Nord", "seat3": "Ost", "seatSelf": "{seat} (Du)",
     "share": "Teilen", "download": "Offline-HTML speichern"
   },
   "it": {
@@ -629,6 +659,8 @@ const _overrides = {
     "checkUpdate": "Controlla e installa aggiornamenti", "updates": "Seleziona “Controlla e installa aggiornamenti”.",
     "downloadHelp": "Salva la versione attuale come file HTML offline.", "fixedVersion": "Questo file HTML non si aggiorna mai da solo.",
     "moreApps": "Altre app di TaiOne ↗", "language": "Lingua", "auto": "Automatico", "help": "Aiuto", "close": "Chiudi",
+    "teamNSBase": "NS", "teamEWBase": "EO", "teamOppTag": "Avv.",
+    "seat0": "Sud", "seat1": "Ovest", "seat2": "Nord", "seat3": "Est", "seatSelf": "{seat} (Tu)",
     "share": "Condividi", "download": "Scarica HTML offline"
   },
   "ru": {
@@ -639,6 +671,8 @@ const _overrides = {
     "checkUpdate": "Проверить и установить обновления", "updates": "Выберите «Проверить и установить обновления».",
     "downloadHelp": "Сохранить текущую версию как офлайн HTML.", "fixedVersion": "Этот файл HTML не обновляется автоматически.",
     "moreApps": "Другие приложения TaiOne ↗", "language": "Язык", "auto": "Авто", "help": "Справка", "close": "Закрыть",
+    "teamNSBase": "СЮ", "teamEWBase": "ВЗ", "teamOppTag": "Соп.",
+    "seat0": "Юг", "seat1": "Запад", "seat2": "Север", "seat3": "Восток", "seatSelf": "{seat} (Вы)",
     "share": "Поделиться", "download": "Скачать офлайн HTML"
   },
   "tr": {
@@ -649,6 +683,8 @@ const _overrides = {
     "checkUpdate": "Güncellemeleri kontrol et ve yükle", "updates": "Güncellemek için “Güncellemeleri kontrol et ve yükle” seçin.",
     "downloadHelp": "Bu sürümü çevrimdışı HTML dosyası olarak kaydeder.", "fixedVersion": "Bu HTML dosyası otomatik güncellenmez.",
     "moreApps": "TaiOne diğer uygulamalar ↗", "language": "Dil", "auto": "Otomatik", "help": "Yardım", "close": "Kapat",
+    "teamNSBase": "KG", "teamEWBase": "DB", "teamOppTag": "Rakip",
+    "seat0": "Güney", "seat1": "Batı", "seat2": "Kuzey", "seat3": "Doğu", "seatSelf": "{seat} (Sen)",
     "share": "Paylaş", "download": "Çevrimdışı HTML indir"
   },
   "ar": {
@@ -659,6 +695,8 @@ const _overrides = {
     "checkUpdate": "التحقق من التحديثات وتثبيتها", "updates": "اختر «التحقق من التحديثات وتثبيتها» للتحديث.",
     "downloadHelp": "احفظ النسخة الحالية كملف HTML دون اتصال.", "fixedVersion": "ملف HTML هذا لا يحدّث نفسه تلقائيًا.",
     "moreApps": "تطبيقات أخرى من TaiOne ↗", "language": "اللغة", "auto": "تلقائي", "help": "مساعدة", "close": "إغلاق",
+    "teamNSBase": "ش/ج", "teamEWBase": "شر/غ", "teamOppTag": "خصم",
+    "seat0": "جنوب", "seat1": "غرب", "seat2": "شمال", "seat3": "شرق", "seatSelf": "{seat} (أنت)",
     "share": "مشاركة", "download": "تنزيل HTML دون اتصال"
   },
   "hi": {
@@ -669,6 +707,8 @@ const _overrides = {
     "checkUpdate": "अपडेट जांचें और इंस्टॉल करें", "updates": "अपडेट करने के लिए “अपडेट जांचें और इंस्टॉल करें” चुनें।",
     "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML के रूप में सहेजें।", "fixedVersion": "यह HTML फ़ाइल अपने-आप अपडेट नहीं होती।",
     "moreApps": "TaiOne के अन्य ऐप ↗", "language": "भाषा", "auto": "स्वचालित", "help": "मदद", "close": "बंद करें",
+    "teamNSBase": "उ-द", "teamEWBase": "पू-प", "teamOppTag": "विपक्षी",
+    "seat0": "दक्षिण", "seat1": "पश्चिम", "seat2": "उत्तर", "seat3": "पूर्व", "seatSelf": "{seat} (आप)",
     "share": "साझा करें", "download": "ऑफ़लाइन HTML डाउनलोड"
   },
   "bn": {
@@ -679,6 +719,8 @@ const _overrides = {
     "checkUpdate": "আপডেট যাচাই ও ইনস্টল", "updates": "আপডেটের জন্য “আপডেট যাচাই ও ইনস্টল” নির্বাচন করুন।",
     "downloadHelp": "বর্তমান সংস্করণটি অফলাইন HTML হিসেবে সংরক্ষণ করুন।", "fixedVersion": "এই HTML ফাইল স্বয়ংক্রিয়ভাবে আপডেট হয় না।",
     "moreApps": "TaiOne-এর অন্য অ্যাপ ↗", "language": "ভাষা", "auto": "স্বয়ংক্রিয়", "help": "সাহায্য", "close": "বন্ধ",
+    "teamNSBase": "উ-দ", "teamEWBase": "পূ-প", "teamOppTag": "প্রতিপক্ষ",
+    "seat0": "দক্ষিণ", "seat1": "পশ্চিম", "seat2": "উত্তর", "seat3": "পূর্ব", "seatSelf": "{seat} (আপনি)",
     "share": "শেয়ার", "download": "অফলাইন HTML ডাউনলোড"
   },
   "id": {
@@ -689,6 +731,8 @@ const _overrides = {
     "checkUpdate": "Periksa dan pasang pembaruan", "updates": "Pilih “Periksa dan pasang pembaruan” untuk memperbarui.",
     "downloadHelp": "Simpan versi ini sebagai berkas HTML luring.", "fixedVersion": "Berkas HTML ini tidak diperbarui otomatis.",
     "moreApps": "Aplikasi lain dari TaiOne ↗", "language": "Bahasa", "auto": "Otomatis", "help": "Bantuan", "close": "Tutup",
+    "teamNSBase": "US", "teamEWBase": "TB", "teamOppTag": "Lawan",
+    "seat0": "Selatan", "seat1": "Barat", "seat2": "Utara", "seat3": "Timur", "seatSelf": "{seat} (Anda)",
     "share": "Bagikan", "download": "Unduh HTML luring"
   },
   "vi": {
@@ -699,6 +743,8 @@ const _overrides = {
     "checkUpdate": "Kiểm tra và cài đặt bản cập nhật", "updates": "Chọn “Kiểm tra và cài đặt bản cập nhật” để cập nhật.",
     "downloadHelp": "Lưu phiên bản hiện tại thành tệp HTML ngoại tuyến.", "fixedVersion": "Tệp HTML này không tự động cập nhật.",
     "moreApps": "Ứng dụng khác của TaiOne ↗", "language": "Ngôn ngữ", "auto": "Tự động", "help": "Trợ giúp", "close": "Đóng",
+    "teamNSBase": "BN", "teamEWBase": "ĐT", "teamOppTag": "Đối thủ",
+    "seat0": "Nam", "seat1": "Tây", "seat2": "Bắc", "seat3": "Đông", "seatSelf": "{seat} (Bạn)",
     "share": "Chia sẻ", "download": "Tải HTML ngoại tuyến"
   },
   "th": {
@@ -709,6 +755,8 @@ const _overrides = {
     "checkUpdate": "ตรวจสอบและติดตั้งอัปเดต", "updates": "เลือก “ตรวจสอบและติดตั้งอัปเดต” เพื่ออัปเดตแอปนี้",
     "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์", "fixedVersion": "ไฟล์ HTML นี้จะไม่อัปเดตอัตโนมัติ",
     "moreApps": "แอปอื่นจาก TaiOne ↗", "language": "ภาษา", "auto": "อัตโนมัติ", "help": "ช่วยเหลือ", "close": "ปิด",
+    "teamNSBase": "น-ต", "teamEWBase": "อ-ต", "teamOppTag": "คู่แข่ง",
+    "seat0": "ใต้", "seat1": "ตก", "seat2": "เหนือ", "seat3": "ออก", "seatSelf": "{seat} (คุณ)",
     "share": "แชร์", "download": "ดาวน์โหลด HTML ออฟไลน์"
   }
 };

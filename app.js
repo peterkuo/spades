@@ -202,6 +202,15 @@
 
     const moreApps = document.getElementById('moreAppsLink');
     if (moreApps) moreApps.setAttribute('aria-label', t('moreApps') + ' (opens in new tab)');
+    const closeLabel = t('close');
+    const resultCloseBtn = document.getElementById('resultCloseBtn');
+    if (resultCloseBtn) {
+      resultCloseBtn.setAttribute('aria-label', closeLabel);
+      resultCloseBtn.setAttribute('title', closeLabel);
+    }
+    for (const cb of document.querySelectorAll('.dialog-close')) {
+      cb.setAttribute('aria-label', closeLabel);
+    }
     renderAll();
   }
 
@@ -274,6 +283,26 @@
   }
 
   function seatName(s) { return t('seat' + s); }
+
+  function myDisplaySeat() {
+    if (app.spectating) return -1;
+    if (app.activePuzzle || app.mode === 'solo') return 0;
+    if (app.mode === 'p2p') return app.mySeat;
+    return app.curtainSeat === null ? app.activeHumanSeat : -1;
+  }
+
+  function seatLabel(s) {
+    const base = seatName(s);
+    return s === myDisplaySeat() ? t('seatSelf', { seat: base }) : base;
+  }
+
+  function teamLabel(team) {
+    const base = team === 0 ? t('teamNSBase') : t('teamEWBase');
+    const me = myDisplaySeat();
+    if (me >= 0 && C.teamOf(me) === team) return t('teamSelfFmt', { team: base, seat: seatLabel(me) });
+    if (me >= 0) return t('teamOppFmt', { team: base, opp: t('teamOppTag') });
+    return base;
+  }
 
   function isHumanSeat(s) {
     if (app.activePuzzle) return s === 0;
@@ -1080,7 +1109,7 @@
       const seatEl = document.getElementById('seat' + s);
       if (seatEl) seatEl.classList.toggle('active-turn', st.turn === s && !app.showingCompleteTrick);
       const nameEl = document.getElementById('seat' + s + 'Name');
-      if (nameEl) nameEl.textContent = seatName(s);
+      if (nameEl) nameEl.textContent = seatLabel(s);
       const roleEl = document.getElementById('seat' + s + 'Role');
       if (roleEl) roleEl.textContent = isHumanSeat(s) ? t('roleHuman') : (t('roleAI') + ' ' + (app.mode === 'solo' ? app.globalAiLevel : app.aiLevels[s]));
       const bidEl = document.getElementById('seat' + s + 'Bid');
@@ -1149,12 +1178,12 @@
     const banner = document.getElementById('turnBanner');
     if (banner) {
       if (st.phase === 'round_end') banner.textContent = t('roundComplete');
-      else if (st.phase === 'match_end') banner.textContent = t('teamWins', { team: st.matchWinner === 0 ? t('teamNS') : t('teamEW') });
-      else if (app.showingCompleteTrick && app.lastCompletedTrick) banner.textContent = seatName(app.lastCompletedTrick.winner) + ' ✓';
+      else if (st.phase === 'match_end') banner.textContent = t('teamWins', { team: teamLabel(st.matchWinner) });
+      else if (app.showingCompleteTrick && app.lastCompletedTrick) banner.textContent = seatLabel(app.lastCompletedTrick.winner) + ' ✓';
       else if (isLocalHumanSeat(st.turn)) {
         banner.textContent = st.phase === 'playing' ? t('yourTurnPlay') : (st.phase === 'bidding' ? t('yourTurnBid') : t('blindNilPrompt'));
       } else {
-        banner.textContent = t('waitingFor', { name: seatName(st.turn) });
+        banner.textContent = t('waitingFor', { name: seatLabel(st.turn) });
       }
     }
 
@@ -1294,7 +1323,7 @@
       const bags = st.matchBags[team] || 0;
       const card = document.createElement('div');
       card.className = 'team-card ' + (team === 0 ? 'ns' : 'ew');
-      card.innerHTML = `<div class="tc-head"><span>${team === 0 ? t('teamNS') : t('teamEW')}</span><span>${won}/${contract || '-'}</span></div>` +
+      card.innerHTML = `<div class="tc-head"><span>${teamLabel(team)}</span><span>${won}/${contract || '-'}</span></div>` +
         `<div class="tc-score ${st.matchScores[team] >= 0 ? 'pos' : 'neg'}" dir="ltr">${st.matchScores[team]}</div>` +
         `<div class="tc-meta"><span>${t('bagsLabel')}: <span class="${bags >= 8 && st.rules.bagPenalty ? 'bag-warn' : ''}">${bags}${st.rules.bagPenalty ? '/10' : ''}</span></span></div>`;
       grid.appendChild(card);
@@ -1382,7 +1411,7 @@
         vc.className = 'void-cell';
         const nm = document.createElement('div');
         nm.className = 'void-name';
-        nm.textContent = seatName(s);
+        nm.textContent = seatLabel(s);
         const ss = document.createElement('div');
         ss.className = 'void-suits';
         let hasAny = false;
@@ -1428,7 +1457,7 @@
           pct = Math.min(100, Math.round((w / Math.max(1, b)) * 100));
           if (w > b) cls = 'over';
         }
-        row.innerHTML = `<div class="bp-top"><span>${seatName(s)}</span><span dir="ltr">${rightTxt}</span></div>` +
+        row.innerHTML = `<div class="bp-top"><span>${seatLabel(s)}</span><span dir="ltr">${rightTxt}</span></div>` +
           `<div class="bp-bar"><div class="bp-fill ${cls}" style="width:${pct}%"></div></div>`;
         bpEl.appendChild(row);
       }
@@ -1445,20 +1474,20 @@
       const li = document.createElement('li');
       const sp = document.createElement('span');
       sp.className = 'log-seat';
-      sp.textContent = seatName(bh.seat);
+      sp.textContent = seatLabel(bh.seat);
       li.append(sp, document.createTextNode(bh.blindNil ? t('blindNilLabel') : (bh.bid === 0 ? t('nilLabel') : `${t('bidLabel')} ${bh.bid}`)));
       log.appendChild(li);
     }
     for (const tr of st.completedTricks) {
       const li = document.createElement('li');
       li.className = 'log-trick';
-      const line = tr.plays.map(p => `${seatName(p.seat)}:${PC.cardLabel(p.card)}`).join(' · ');
-      li.textContent = `T${tr.no} [${line}] → ${seatName(tr.winner)}`;
+      const line = tr.plays.map(p => `${seatLabel(p.seat)}:${PC.cardLabel(p.card)}`).join(' · ');
+      li.textContent = `T${tr.no} [${line}] → ${seatLabel(tr.winner)}`;
       log.appendChild(li);
     }
     if (st.currentTrick.length) {
       const li = document.createElement('li');
-      li.textContent = `T${st.trickNo} ` + st.currentTrick.map(p => `${seatName(p.seat)}:${PC.cardLabel(p.card)}`).join(' · ');
+      li.textContent = `T${st.trickNo} ` + st.currentTrick.map(p => `${seatLabel(p.seat)}:${PC.cardLabel(p.card)}`).join(' · ');
       log.appendChild(li);
     }
     log.scrollTop = log.scrollHeight;
@@ -1476,8 +1505,11 @@
     const allowed = canUseEvalForSeat(viewer >= 0 ? viewer : 0);
     if (btn) btn.setAttribute('aria-pressed', app.evalOn && allowed ? 'true' : 'false');
     if (pill) {
+      const active = app.evalOn && allowed;
       pill.textContent = !allowed ? t('evalLocked') : (app.evalOn ? t('evalOn') : t('evalOff'));
-      pill.classList.toggle('on', app.evalOn && allowed);
+      pill.classList.toggle('on', active);
+      pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      pill.disabled = !allowed;
     }
     if (mobBar) mobBar.hidden = true;
 
@@ -1573,7 +1605,7 @@
     ov.hidden = false;
     document.getElementById('resultHeadline').textContent = st.phase === 'match_end' ? t('matchComplete') : t('roundComplete');
     document.getElementById('resultSub').textContent = st.phase === 'match_end'
-      ? t('teamWins', { team: st.matchWinner === 0 ? t('teamNS') : t('teamEW') })
+      ? t('teamWins', { team: teamLabel(st.matchWinner) })
       : `NS ${st.matchScores[0]} : ${st.matchScores[1]} EW`;
 
     const rc = document.getElementById('resultCrypto');
@@ -1590,9 +1622,9 @@
       box.className = 'rs-row';
       if (det) {
         const sign = det.totalDelta >= 0 ? '+' : '';
-        const nilTxt = det.nilDetails.map(n => `${seatName(n.seat)} ${n.blind ? 'BN' : 'N'}: ${n.delta >= 0 ? '+' : ''}${n.delta}`).join(' · ');
+        const nilTxt = det.nilDetails.map(n => `${seatLabel(n.seat)} ${n.blind ? 'BN' : 'N'}: ${n.delta >= 0 ? '+' : ''}${n.delta}`).join(' · ');
         const bagTxt = det.bagOuts > 0 ? ` · ${t('bagOutText')}×${det.bagOuts}` : '';
-        box.innerHTML = `<strong>${i === 0 ? t('teamNS') : t('teamEW')} ${sign}${det.totalDelta}</strong>` +
+        box.innerHTML = `<strong>${teamLabel(i)} ${sign}${det.totalDelta}</strong>` +
           `<span>${det.madeContract ? t('madeContract') : t('setContract')} ${det.teamTricks}/${det.contract} · ${t('bagsLabel')} +${det.bagsAdded}${bagTxt}</span>` +
           (nilTxt ? `<span>${nilTxt}</span>` : '');
       }
@@ -1606,7 +1638,7 @@
       row.className = 'sd-row';
       const handArr = Array.isArray(st.initialHands[s]) ? st.initialHands[s] : [];
       const handTxt = handArr.length ? handArr.map(c => PC.cardLabel(c)).join(' ') : '-';
-      row.textContent = `${seatName(s)} (${seatBidText(s)}): ${handTxt}`;
+      row.textContent = `${seatLabel(s)} (${seatBidText(s)}): ${handTxt}`;
       sd.appendChild(row);
     }
 
@@ -1770,6 +1802,7 @@
     app.hintCard = null;
     app.curtainSeat = null;
     app.activeHumanSeat = 0;
+    app.replayActive = false;
     app.game = pz.build();
     app.rules = C.normalizeRules(app.game.rules);
     app.undoStack = [];
@@ -1835,25 +1868,25 @@
     // Tabs (Desktop side tabs + Mobile 4 bottom tabs)
     const paneSide = document.getElementById('paneSide');
     const workspace = document.querySelector('.workspace');
+    function switchSideTab(target) {
+      paneSide.dataset.sideTab = target;
+      for (const b of document.querySelectorAll('[data-side-target]')) {
+        const active = b.dataset.sideTarget === target;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+    }
+    function switchMobileTab(target) {
+      workspace.dataset.tab = target;
+      for (const b of document.querySelectorAll('[data-tab-target]')) {
+        b.classList.toggle('active', b.dataset.tabTarget === target);
+      }
+    }
     for (const btn of document.querySelectorAll('[data-side-target]')) {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.sideTarget;
-        paneSide.dataset.sideTab = target;
-        for (const b of document.querySelectorAll('[data-side-target]')) {
-          const active = b.dataset.sideTarget === target;
-          b.classList.toggle('active', active);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
-        }
-      });
+      btn.addEventListener('click', () => switchSideTab(btn.dataset.sideTarget));
     }
     for (const btn of document.querySelectorAll('[data-tab-target]')) {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tabTarget;
-        workspace.dataset.tab = target;
-        for (const b of document.querySelectorAll('[data-tab-target]')) {
-          b.classList.toggle('active', b.dataset.tabTarget === target);
-        }
-      });
+      btn.addEventListener('click', () => switchMobileTab(btn.dataset.tabTarget));
     }
 
     // Blind Nil decision buttons
@@ -1891,13 +1924,24 @@
     });
 
     // Toolbar
-    document.getElementById('undoBtn').addEventListener('click', requestUndo);
-    document.getElementById('redoBtn').addEventListener('click', performRedo);
-    document.getElementById('evalToggleBtn').addEventListener('click', () => {
+    function toggleEval(autoSwitchTab) {
+      const viewer = currentViewerSeat();
+      if (!canUseEvalForSeat(viewer >= 0 ? viewer : 0)) {
+        showToast(t('evalLocked'));
+        return;
+      }
       app.evalOn = !app.evalOn;
+      if (app.evalOn && autoSwitchTab) {
+        if (window.innerWidth >= 960) switchSideTab('eval');
+        else switchMobileTab('eval');
+      }
       persist();
       renderAll();
-    });
+    }
+    document.getElementById('undoBtn').addEventListener('click', requestUndo);
+    document.getElementById('redoBtn').addEventListener('click', performRedo);
+    document.getElementById('evalToggleBtn').addEventListener('click', () => toggleEval(true));
+    document.getElementById('evalStatusTag').addEventListener('click', () => toggleEval(false));
     document.getElementById('newRoundBtn').addEventListener('click', () => {
       const st = app.game;
       const inProgress = Boolean(st && st.phase !== 'round_end' && st.phase !== 'match_end' &&
@@ -1917,6 +1961,10 @@
       }
     });
     document.getElementById('modeBtn').addEventListener('click', () => {
+      syncModeDialogFields();
+      document.getElementById('modeDialog').showModal();
+    });
+    document.getElementById('modeBadge').addEventListener('click', () => {
       syncModeDialogFields();
       document.getElementById('modeDialog').showModal();
     });
@@ -1947,10 +1995,15 @@
         startNewRound();
       }
     });
+    document.getElementById('resultCloseBtn').addEventListener('click', () => {
+      app.replayActive = true;
+      document.getElementById('roundResult').hidden = true;
+    });
     document.getElementById('resultReplayBtn').addEventListener('click', () => {
       app.replayActive = true;
       document.getElementById('roundResult').hidden = true;
-      paneSide.dataset.sideTab = 'record';
+      switchSideTab('record');
+      if (window.innerWidth < 960) switchMobileTab('record');
     });
 
     // Pass & Play curtain
