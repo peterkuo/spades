@@ -503,25 +503,6 @@
     return dMy - dOpp;
   }
 
-  // Exact minimax solver when total cards left per player <= 2 (super fast, exact!)
-  function exactSolve(simState, myTeam) {
-    if (simState.phase === 'round_end' || simState.phase === 'match_end') {
-      return teamUtility(simState, myTeam);
-    }
-    const seat = simState.turn;
-    const legal = C.getLegalCards(simState, seat);
-    const maximizing = C.teamOf(seat) === myTeam;
-    let best = maximizing ? -Infinity : Infinity;
-    for (const card of legal) {
-      const next = C.cloneState(simState);
-      C.playCard(next, seat, card);
-      const val = exactSolve(next, myTeam);
-      if (maximizing) { if (val > best) best = val; }
-      else { if (val < best) best = val; }
-    }
-    return best;
-  }
-
   // Zero-allocation smart rollout policy (preserves trumps, leads winners/short suits, respects Nil & bags)
   function fastRolloutPick(sim, seat, legal) {
     if (legal.length === 1) return legal[0];
@@ -833,7 +814,8 @@
     }
 
     if (vs.phase === 'playing' && vs.legalCards.length) {
-      const ranked = evaluateCardsCRN(vs, vs.legalCards, 10, true).map(r => ({
+      const hw = vs.hand.length <= 2 ? 0.10 : 0.30;
+      const ranked = evaluateCardsCRN(vs, vs.legalCards, 10, true, hw).map(r => ({
         card: r.card,
         ev: Math.round(r.ev),
         winTrickPct: r.teamWinTrickPct,

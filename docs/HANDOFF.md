@@ -11,7 +11,7 @@
 ## 檔案分工、資料保存、版本與快取機制
 - 共用四件套：`poker-cards.js`（52＋`52=JB`/`53=JR` 零撞碼）、`mental-poker.js`（257-bit SRA）、`p2p-net.js`（前綴 `taione-spd-`，排除於 `offline.html`）、`qr.js`。
 - 核心與 AI：`spades-core.js`、`spades-ai.js`、`app.js`、`locales.js`（18 語系）。
-- 網站與離線：`index.html`、`style.css`、`version.js`（`v001`）、`sw.js`、`site.js`、`download.js`、`versions.js`、`offline.html`、`manifest.webmanifest`、`history/index.json`（`[]`）。
+- 網站與離線：`index.html`、`style.css`、`version.js`（`v002`）、`sw.js`、`site.js`、`download.js`、`versions.js`、`offline.html`、`manifest.webmanifest`、`history/index.json`（`[]`）。
 - 瀏覽器本地保存鍵：`spades:v1:state`（偏好＋單／多人分離累計戰績）、`spades:v1:lang`（手動語系偏好），全數包覆安全 `try/catch`。
 
 ## 單檔離線版產生與驗收、授權和素材來源
@@ -47,14 +47,19 @@ node tools/test-e2e-edge.mjs
 - 正式網址：`https://peterkuo.github.io/spades/`
 
 ## 如何查核線上版本與本機待發布內容
-- 正式站：`https://peterkuo.github.io/spades/version.js`（預期 `const RELEASE = 'v001';`）
+- 正式站：`https://peterkuo.github.io/spades/version.js`（預期 `const RELEASE = 'v002';`）
 - 檢查部署：`gh api repos/peterkuo/spades/pages/builds --jq '.[0] | {status, commit, updated_at, error}'`
 
 ## 統計、搜尋驗證及索引狀態
 - `site.js` 已配置 GoatCounter 正式站條件（`https://taione.goatcounter.com/count?p=/spades/&t=spades`），本機／離線不送請求。
 
 ## 已測項目與結果、實機待測項目
-- 詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)：6 道品質驗收與 `verify.mjs` 17/17 **全數 PASS**（2,000 局差分、10/10 題庫對齊 L4/L6、1,600 局 Duplicate 校準、12/12 突變體擊殺、SRA/P2P 對抗、無頭 Edge 雙視窗 E2E 0 error）。
+- **v002（2026-12-26 Wave4A-PokerRed 依 `docs/REVIEW.md` Top 3 修繕）**：
+  1. **P2P 跨端同步修復**：`spades-core.js` 新增 `playRemoteCard` 處理客端／觀戰者隱藏手牌的公開出牌驗證；`app.js` 客端不再本地亂洗假手牌，補上中途同步、房主多端轉發（relay）、局末 `showdown_reveal` 攤牌廣播與 `resultNextBtn` 續局廣播，並調正 P2P SRA 文案為誠實描述。
+  2. **手機端工具列解放與觸控防呆**：將 `.side-toolbar`（悔棋／前進／評估／新局／模式）搬離手機會隱藏的 `.pane-side`，於牌桌頂端常駐單手可達；刪除手牌列冗餘 `Clear` 鍵；手機 `.bid-btn` 高度升至 `44px`、隱藏左右家難辨迷你牌背；`#newRoundBtn`（進行中）與 `#resetScoreBtn` 補上兩段式防誤觸確認。
+  3. **JJDD 殘局牌譜往返＋80/20 減肥＋同副牌種子**：修復 `makeMidgamePuzzle` 的 `blindDecisions` 與 `MIDGAME:` 標記，10 道殘局（含 `p9-jjdd-boss`）全數支援 `SPADES-RECORD v1` 匯出與還原；頂列 `#language` 收進 `？` 對話框、移除 `#modeDialog` 重複外觀設定；一般對局分享連結加入 `?seed=` 支援同副牌挑戰；清理 `spades-ai.js` 重複 `exactSolve` 死碼並對齊 `◎ Eval` 與 `Hint` 權重。
+  4. **自動化驗證全數通過**：`verify.mjs` 17/17 PASS、`test-properties.mjs`（含 10/10 殘局牌譜往返）PASS、`test-crypto-p2p.mjs` PASS、`test-e2e-edge.mjs`（含雙分頁 P2P 實打完整第 1 墩同步與手機工具列可見性）PASS、`stability-lint` 0 error / 0 warn、`stability-smoke` 5/5 gates、`offline.html` 已重建同步至 `v002`。
+- 歷史紀錄詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)。
 - 待實機項目：iPhone／Android 實機安裝與跨網路 WebRTC 對戰測試。
 
 ## 已知限制與下一步

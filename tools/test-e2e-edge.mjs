@@ -201,15 +201,29 @@ try {
   assert.match(recTxt, /^SPADES-RECORD v1/);
   await desk.client.eval(`document.getElementById('ioImportBtn').click()`);
   await wait(180);
-  assert.equal(await desk.client.eval(`window.SpadesApp.getState().phase`), 'playing');
+  const ioRes = await desk.client.eval(`({
+    open: document.getElementById('ioDialog').open,
+    phase: window.SpadesApp.getState().phase,
+    status: document.getElementById('ioStatus').textContent
+  })`);
+  assert.equal(ioRes.open, false, 'JJDD puzzle record import must succeed and close dialog! status=' + ioRes.status);
+  assert.equal(ioRes.phase, 'playing');
 
-  // ---- 2. Mobile 390x844 + 4 lightweight tabs preserve selection + 0px overflow ----
+  // ---- 2. Mobile 390x844 + Always-Visible Toolbar + 4 lightweight tabs preserve selection + 0px overflow ----
   const mob = await openTab(url + '?lang=zh-TW');
   watchErrors(mob.client, 'mobile');
   await mob.client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await wait(650);
   await mob.client.eval(`window.SpadesApp.loadPuzzle('p1-nil-cover')`);
   await wait(200);
+
+  const mobToolbar = await mob.client.eval(`(() => {
+    const bar = document.querySelector('.side-toolbar');
+    const r = bar ? bar.getBoundingClientRect() : null;
+    const m = document.getElementById('modeBtn')?.getBoundingClientRect();
+    return { ok: Boolean(r && r.width > 200 && r.height >= 30 && m && m.width > 40), h: r ? r.height : 0 };
+  })()`);
+  assert.equal(mobToolbar.ok, true, 'Mobile table view must keep .side-toolbar visible and reachable!');
 
   const mOverflow0 = await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`);
   assert.ok(mOverflow0 <= 0, `Mobile table overflow: ${mOverflow0}px`);
@@ -228,7 +242,7 @@ try {
   const selAfter = await mob.client.eval(`window.SpadesApp.getState().selected`);
   assert.equal(selAfter, selBefore, 'Switching 4 mobile tabs must preserve selected card!');
 
-  // ---- 3. Dual-window same-browser P2P (SRA 13-card deal!) ----
+  // ---- 3. Dual-window same-browser P2P (SRA 13-card deal + Full Trick 1 Sync!) ----
   const host = await openTab(url + '?lang=en');
   const guest = await openTab(url + '?lang=en');
   watchErrors(host.client, 'p2p-host');
@@ -244,6 +258,34 @@ try {
   assert.equal(gs.room, 'SP77');
   assert.equal(hs.cryptoVerified, true, 'Host SRA proof must verify');
   assert.equal(gs.handCount, 13, 'Guest must receive 13 private cards');
+
+  // Drive full bidding + complete Trick 1 across host & guest tabs!
+  for (let step = 0; step < 30; step++) {
+    const hst = await host.client.eval(`window.SpadesApp.getState()`);
+    const gst = await guest.client.eval(`window.SpadesApp.getState()`);
+    if (hst.completedTricks >= 1 && gst.completedTricks >= 1) break;
+    for (const tab of [host, guest]) {
+      const st = await tab.client.eval(`window.SpadesApp.getState()`);
+      if (st.phase === 'blind_decision' && st.turn === st.mySeat) {
+        await tab.client.eval(`document.getElementById('lookCardsBtn')?.click()`);
+      } else if (st.phase === 'bidding' && st.turn === st.mySeat) {
+        await tab.client.eval(`document.querySelector('#bidButtons .bid-btn:nth-child(4)')?.click()`);
+      } else if (st.phase === 'playing' && st.turn === st.mySeat) {
+        await tab.client.eval(`(() => {
+          const btn = document.querySelector('#playerHand .card-btn:not(:disabled)');
+          if (btn) { btn.click(); document.getElementById('actionBtn')?.click(); }
+        })()`);
+      }
+    }
+    await wait(380);
+  }
+  const hsAfter = await host.client.eval(`window.SpadesApp.getState()`);
+  const gsAfter = await guest.client.eval(`window.SpadesApp.getState()`);
+  assert.ok(hsAfter.completedTricks >= 1, 'Host must complete Trick 1 in P2P, got ' + JSON.stringify(hsAfter));
+  assert.ok(gsAfter.completedTricks >= 1, 'Guest must sync and complete Trick 1 in P2P, got ' + JSON.stringify(gsAfter));
+  assert.equal(hsAfter.trickNo, gsAfter.trickNo, 'Host & Guest trickNo must stay synchronized');
+  assert.equal(hsAfter.handCount, 12, 'Host hand count must be 12 after Trick 1');
+  assert.equal(gsAfter.handCount, 12, 'Guest hand count must be 12 after Trick 1');
 
   // ---- 4. Standalone offline.html (file://) smoke ----
   const off = await openTab('file:///' + join(rootDir, 'offline.html').replaceAll('\\', '/'));

@@ -180,12 +180,13 @@ button, select, input, textarea { font: inherit; color: inherit; }
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.95fr) minmax(320px, 1fr);
-  gap: 10px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px 10px;
   padding: 8px 10px 10px;
   overflow: hidden;
 }
 
-.pane-table { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.pane-table { grid-column: 1; grid-row: 1 / span 2; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .table-felt {
   position: relative;
   flex: 1;
@@ -521,8 +522,10 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 .act-btn.large { min-height: 52px; padding: 0 24px; font-size: 1rem; }
 
 /* Right Column Sidebar */
-.pane-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.pane-side { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .side-toolbar {
+  grid-column: 2;
+  grid-row: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr);
   gap: 5px;
@@ -870,17 +873,30 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   max-width: calc(100vw - 24px); text-align: center;
 }
 
-/* Mobile <= 959px: Full-Viewport Card Table + 4 Lightweight Bottom Tabs (0px overflow) */
+/* Mobile <= 959px: Full-Viewport Card Table + Always-Reachable Toolbar + 4 Lightweight Bottom Tabs (0px overflow) */
 @media (max-width: 959px) {
-  .topbar { flex-wrap: wrap; padding: 4px 8px 6px; gap: 5px; }
-  .brand-row { width: 100%; justify-content: flex-start; gap: 6px; }
-  .app-title { font-size: 1rem; }
-  .top-controls { width: 100%; justify-content: space-between; }
-  .level-select { flex: 0 0 auto; min-width: 72px; }
-  .lang-select { flex: 1 1 auto; min-width: 7.4rem; white-space: nowrap; }
+  .topbar { flex-wrap: nowrap; padding: 4px 8px 5px; gap: 6px; }
+  .brand-row { width: auto; flex: 1 1 auto; justify-content: flex-start; gap: 5px; }
+  .app-title { font-size: 0.96rem; }
+  .version-tag { display: none; }
+  .top-controls { width: auto; justify-content: flex-end; gap: 4px; }
+  .level-select { flex: 0 0 auto; min-width: 66px; height: 34px; font-size: 0.8rem; padding: 0 6px; }
+  .icon-btn { width: 34px; height: 34px; min-width: 34px; }
 
-  .workspace { grid-template-columns: minmax(0, 1fr); padding: 4px 6px 6px; gap: 0; }
-  .pane-side { display: none; }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 4px 6px 6px;
+    gap: 4px 0;
+  }
+  .side-toolbar {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr);
+  }
+  .pane-table { grid-column: 1; grid-row: 2; }
+  .pane-side { grid-column: 1; grid-row: 2; display: none; }
   .side-tabs { display: none; }
   .workspace[data-tab="table"] .pane-table { display: flex; }
   .workspace[data-tab="tracker"] .pane-table,
@@ -913,8 +929,9 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   .seat-chip { padding: 2px 5px; gap: 3px; font-size: 0.65rem; flex-wrap: wrap; justify-content: center; }
   .seat-name { max-width: 50px; }
   .seat-backs { height: 13px; }
+  .seat-left .seat-backs, .seat-right .seat-backs { display: none; }
   .pcard-mini-back { width: 8px; height: 12px; margin-left: -5px; }
-  .center-arena { min-height: 146px; padding: 4px; }
+  .center-arena { min-height: 138px; padding: 4px; }
   .trick-compass {
     grid-template-columns: 44px 44px 44px;
     grid-template-rows: 62px 62px;
@@ -923,13 +940,13 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   .tc-slot, .tc-slot .pcard-wrap { width: 44px; height: 62px; }
 
   .bid-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-  .bid-btn { min-height: 34px; font-size: 0.74rem; }
+  .bid-btn { min-height: 44px; font-size: 0.8rem; }
 
   .player-hand {
     flex-wrap: wrap;
     align-content: flex-end;
     justify-content: center;
-    min-height: 148px;
+    min-height: 144px;
     padding: 12px 2px 4px;
     row-gap: 4px;
     overflow-x: hidden;
@@ -938,11 +955,10 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   .card-btn.selected { transform: translateY(-10px); }
   .sp-pip { font-size: 0.54rem; padding: 1px 2px; }
 
-  .hand-actions { gap: 4px; }
-  .act-btn { padding: 0 7px; font-size: 0.78rem; flex: 1 1 0; }
+  .hand-actions { gap: 5px; }
+  .act-btn { padding: 0 8px; font-size: 0.82rem; flex: 1 1 0; }
   .rules-grid, .seat-config-box, .puzzle-list, .result-scores { grid-template-columns: minmax(0, 1fr); }
-  .side-toolbar { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); }
-  .tool-btn { font-size: 0.72rem; padding: 0 4px; }
+  .tool-btn { min-height: 36px; font-size: 0.72rem; padding: 0 4px; }
   .app-toast { inset: auto auto 56px 50%; }
 }
 
@@ -958,11 +974,10 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Spades Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -975,6 +990,18 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 
     <!-- Main Dual-Pane Workspace (Desktop single-page; Mobile 4-tab full-screen) -->
     <main class="workspace" data-tab="table">
+      <!-- Primary Game Toolbar (Desktop top of right pane; Mobile always visible above table!) -->
+      <div class="side-toolbar">
+        <div class="undo-group">
+          <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
+          <span class="undo-sep" aria-hidden="true">│</span>
+          <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
+        </div>
+        <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
+        <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
+        <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
+      </div>
+
       <!-- Left Column: Felt Card Table -->
       <section class="pane-table" aria-label="Card table">
         <div class="table-felt">
@@ -1085,7 +1112,6 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
               <button id="actionBtn" type="button" class="act-btn primary" data-text="play">Play</button>
               <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortSuit">By Suit</button>
-              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
             </div>
           </div>
 
@@ -1107,20 +1133,8 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
         </div>
       </section>
 
-      <!-- Right Column: Controls, Team Scoreboard, Side Tabs (Tracker / Record / Eval) -->
+      <!-- Right Column: Team Scoreboard, Side Tabs (Tracker / Record / Eval) -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
-        <!-- Primary Game Toolbar -->
-        <div class="side-toolbar">
-          <div class="undo-group">
-            <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
-            <span class="undo-sep" aria-hidden="true">│</span>
-            <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
-          </div>
-          <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
-          <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
-          <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
-        </div>
-
         <!-- 2v2 Team Scoreboard -->
         <section class="side-card panel-score" aria-label="Scoreboard">
           <div class="card-head">
@@ -1292,21 +1306,6 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
           <label class="switch-row"><input id="rNilTricksAsBags" type="checkbox" checked><span data-text="ruleNilTricksAsBags">Failed Nil tricks count as bags</span></label>
         </div>
       </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </div>
     </div>
     <div class="modal-actions">
       <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Start</button>
@@ -1371,6 +1370,9 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
       <section class="help-pref">
         <h3 data-text="appearance">Appearance</h3>
         <div class="rules-grid">
+          <label class="field-check"><span data-text="language">Language</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
           <label class="field-check"><span data-text="feltTheme">Table felt</span>
             <select id="helpFeltSelect" class="ctrl-select">
               <option value="pine" data-text="feltPine">Pine Green</option>
@@ -1438,7 +1440,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1595,7 +1597,7 @@ const _baseEn = {
   "assistOff": "Off",
   "assistAll": "All players",
   "assistSeat0": "South only",
-  "p2pCryptoNote": "Zero-trust Mental Poker (SRA) 13-card deal. AI seats run transparently on the host device.",
+  "p2pCryptoNote": "Encrypted P2P channel with host-run 257-bit SRA deal and transparent host AI seats. Spectators only receive public table events.",
   "createRoom": "Create Room",
   "joinRoom": "Join",
   "spectate": "Spectate",
@@ -1638,7 +1640,7 @@ const _baseEn = {
   "copyLink": "Copy Link",
   "copyRecord": "Copy Record",
   "nativeShare": "System Share",
-  "shareDescMatch": "Share this Spades Classic link or QR code.",
+  "shareDescMatch": "Share this Spades Classic link or QR code (includes the same deal seed to challenge friends!).",
   "shareDescRoom": "Scan QR or share room code {code} to join.",
   "shareDescPuzzle": "Share this Spades puzzle link or QR code.",
   "loadPuzzleBtn": "Play",
@@ -1649,12 +1651,15 @@ const _baseEn = {
   "helpJjdd": "JJDD Variant: Removes ♣2 and ♥2, adding Big Joker (JR) and Little Joker (JB). All four top trumps rank JR > JB > ♦2 > ♠2 > ♠A > … > ♠3.",
   "helpUndo": "Undo & Forward: Against AI, undo is always accepted immediately. Against humans (Pass & Play or Online P2P), undo requires partner/opponent approval.",
   "helpEval": "Evaluation (◎ Eval): Uses only your own hand and public table information (played cards, bids, detected voids) to recommend bids, Nil risk, and optimal plays.",
-  "helpCrypto": "Zero-Trust P2P: Online matches use 257-bit Mental Poker (SRA) commutative encryption so even the host cannot peek at opponents' cards, with post-round proof verification. Spectators never see hidden hands.",
+  "helpCrypto": "Encrypted P2P: Online matches run over peer-to-peer WebRTC DataChannels with a host-run 257-bit SRA deal and post-round showdown reveal. AI seats run transparently on the host device, and spectators never receive hidden hands.",
   "helpLeisure": "Casual Play Only: Virtual points only—no real money, deposits, or gambling.",
   "fatalTitle": "Unexpected error",
   "resetAndReload": "Reset & Refresh",
   "reloadOnly": "Refresh",
   "scoresReset": "Scoreboard reset.",
+  "confirmNewRound": "Tap ↺ New again to restart this round.",
+  "confirmResetScores": "Tap Reset again to clear saved scores.",
+  "waitingHostNext": "Waiting for host to start the next round…",
   "peerLeftAi": "Player handed seat to AI.",
   "peerDisconnected": "Connection lost (90s reconnect window).",
   "pz1Title": "1. Cover Partner's Nil",
@@ -1840,7 +1845,7 @@ const _overrides = {
     "assistOff": "關閉",
     "assistAll": "全員開放",
     "assistSeat0": "僅南家",
-    "p2pCryptoNote": "採 257-bit Mental Poker (SRA) 零信任加密發牌；線上 AI 座位由房主瀏覽器透明代算。",
+    "p2pCryptoNote": "點對點加密通道＋房主端 257-bit SRA 加密發牌；線上 AI 座位由房主瀏覽器透明代算，觀戰席不接收暗牌。",
     "createRoom": "建立房間",
     "joinRoom": "加入",
     "spectate": "觀戰",
@@ -1883,7 +1888,7 @@ const _overrides = {
     "copyLink": "複製連結",
     "copyRecord": "複製牌譜",
     "nativeShare": "系統分享",
-    "shareDescMatch": "分享黑桃王連結或掃描 QR Code。",
+    "shareDescMatch": "分享黑桃王連結或掃描 QR Code（附帶同副牌種子，朋友點開可直接打同一副牌挑戰！）。",
     "shareDescRoom": "掃描 QR Code 或輸入房號 {code} 加入對戰。",
     "shareDescPuzzle": "分享這道黑桃王策略殘局給朋友挑戰。",
     "loadPuzzleBtn": "挑戰",
@@ -1894,12 +1899,15 @@ const _overrides = {
     "helpJjdd": "JJDD 流派：移除 ♣2 與 ♥2，加入**大鬼 JR 與小鬼 JB**，王牌順序為 **大鬼 JR > 小鬼 JB > ♦2 > ♠2 > ♠A > … > ♠3**，仍維持 52 張。",
     "helpUndo": "悔棋與前進：對電腦時**隨時無條件同意悔棋**；真人之間（同機／P2P）採「**請求 → 接受／拒絕**」同意制。",
     "helpEval": "即時評估（◎ 評估）：嚴格僅依自身手牌與公開資訊（已出牌、叫墩、暴露斷門）計算建議叫墩、Nil 風險與最佳出牌。",
-    "helpCrypto": "零信任連線：線上對戰採 **257-bit Mental Poker（SRA）可交換加密**，連房主也無法偷窺他家暗牌，局後附驗牌結果；觀戰席嚴格過濾暗牌。",
+    "helpCrypto": "點對點加密連線：線上對戰透過 WebRTC 點對點通道傳遞，由房主端執行 257-bit SRA 加密發牌並於局後攤牌；AI 座位由房主透明代算，觀戰席嚴格過濾暗牌。",
     "helpLeisure": "純休閒免費：本遊戲僅使用**虛擬分數**，無任何真實金錢、儲值或賭博功能。",
     "fatalTitle": "發生預期外錯誤",
     "resetAndReload": "重設並重新載入",
     "reloadOnly": "重新載入",
     "scoresReset": "計分板已歸零。",
+    "confirmNewRound": "再按一次「↺ 新一局」確認放棄本局重開。",
+    "confirmResetScores": "再按一次「歸零」確認清空累計戰績。",
+    "waitingHostNext": "等待房主開啟下一副牌…",
     "peerLeftAi": "玩家已交棒給 AI。",
     "peerDisconnected": "連線中斷（保留 90 秒重連視窗）。",
     "pz1Title": "1. 掩護隊友 Nil",
@@ -3544,7 +3552,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       initialMatchScores: (st.initialMatchScores || st.matchScores).slice(),
       initialMatchBags: (st.initialMatchBags || st.matchBags).slice(),
       lastRoundScore: st.lastRoundScore ? JSON.parse(JSON.stringify(st.lastRoundScore)) : null,
-      matchWinner: st.matchWinner
+      matchWinner: st.matchWinner,
+      syntheticTricks: st.syntheticTricks || 0,
+      syntheticWon: st.syntheticWon ? st.syntheticWon.slice() : null,
+      syntheticLead: st.syntheticLead != null ? st.syntheticLead : null,
+      syntheticBroken: Boolean(st.syntheticBroken)
     };
   }
 
@@ -3768,12 +3780,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     return state;
   }
 
-  function playCard(state, seat, cardId) {
-    if (state.phase !== 'playing') throw new Error('Not in playing phase');
-    if (seat !== state.turn) throw new Error('Not seat ' + seat + ' turn');
-    const legal = getLegalCards(state, seat);
-    if (!legal.includes(cardId)) throw new Error('Illegal card ' + cardId + ' for seat ' + seat);
-
+  function commitPlayToTrick(state, seat, cardId) {
     const isLead = state.currentTrick.length === 0;
     const leadSuit = isLead ? effSuit(cardId, state.rules) : effSuit(state.currentTrick[0].card, state.rules);
     const playedSuit = effSuit(cardId, state.rules);
@@ -3787,7 +3794,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
 
     const hand = state.hands[seat];
     const idx = hand.indexOf(cardId);
-    hand.splice(idx, 1);
+    if (idx >= 0) hand.splice(idx, 1);
+    else hand.pop();
     state.currentTrick.push({ seat, card: cardId });
 
     if (state.currentTrick.length === 4) {
@@ -3827,6 +3835,35 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       state.turn = nextSeat(seat);
     }
     return state;
+  }
+
+  function playCard(state, seat, cardId) {
+    if (state.phase !== 'playing') throw new Error('Not in playing phase');
+    if (seat !== state.turn) throw new Error('Not seat ' + seat + ' turn');
+    const legal = getLegalCards(state, seat);
+    if (!legal.includes(cardId)) throw new Error('Illegal card ' + cardId + ' for seat ' + seat);
+    return commitPlayToTrick(state, seat, cardId);
+  }
+
+  // Public-view play handler for P2P guests/spectators who do not hold other seats' private hands.
+  function playRemoteCard(state, seat, cardId, viewerSeat) {
+    if (!state || state.phase !== 'playing') throw new Error('Not in playing phase');
+    if (seat !== state.turn) throw new Error('Not seat ' + seat + ' turn');
+    if (!state.deckIds.includes(cardId)) throw new Error('Unknown card ' + cardId);
+    if (!state.hands[seat] || state.hands[seat].length === 0) throw new Error('Seat ' + seat + ' has no cards left');
+
+    for (const tr of state.completedTricks) {
+      for (const p of tr.plays) {
+        if (p.card === cardId) throw new Error('Card already played: ' + cardId);
+      }
+    }
+    for (const p of state.currentTrick) {
+      if (p.card === cardId) throw new Error('Card already played in trick: ' + cardId);
+    }
+    if (viewerSeat >= 0 && viewerSeat <= 3 && seat !== viewerSeat && state.hands[viewerSeat].includes(cardId)) {
+      throw new Error('Remote card conflicts with viewer hand: ' + cardId);
+    }
+    return commitPlayToTrick(state, seat, cardId);
   }
 
   // Strictly isolated visible state — NEVER exposes opponents' hidden cards or partner's hidden cards!
@@ -3909,6 +3946,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     for (let s = 0; s < 4; s++) {
       lines.push(`S${s}: ` + state.initialHands[s].map(c => PC.cardCode(c)).join(' '));
     }
+    if (state.syntheticTricks > 0) {
+      lines.push(`MIDGAME: ${state.syntheticTricks} ${(state.syntheticWon || [0, 0, 0, 0]).join(',')} ${state.syntheticLead != null ? state.syntheticLead : 0} ${state.syntheticBroken ? 1 : 0}`);
+    }
     const bnList = [];
     for (let i = 1; i <= 4; i++) {
       const s = (state.dealer + i) & 3;
@@ -3941,12 +3981,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     const blindEntries = [];
     const bidEntries = [];
     const trickPlays = [];
+    let midgameMeta = null;
 
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i];
       if (line.startsWith('RULES:')) rules = decodeRules(line.slice(6).trim());
       else if (line.startsWith('DEALER:')) dealer = Number(line.slice(7).trim());
       else if (line.startsWith('ROUND:')) roundNo = Math.max(1, Number(line.slice(6).trim()) || 1);
+      else if (line.startsWith('MIDGAME:')) {
+        const parts = line.slice(8).trim().split(/\s+/);
+        const synCount = Number(parts[0]);
+        const synWon = (parts[1] || '0,0,0,0').split(',').map(Number);
+        const synLead = Number(parts[2]);
+        const synBroken = parts[3] === '1';
+        if (Number.isInteger(synCount) && synCount > 0 && synWon.length === 4 && synWon.every(Number.isInteger)) {
+          midgameMeta = { count: synCount, won: synWon, lead: Number.isInteger(synLead) ? synLead : 0, broken: synBroken };
+        }
+      }
       else if (line.startsWith('SCORES:')) {
         const parts = line.slice(7).split(',').map(x => Number(x.trim()));
         if (parts.length !== 2 || !parts.every(Number.isFinite)) throw new Error('Invalid SCORES');
@@ -4014,7 +4065,37 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       if (bi.raw === 'BN') continue; // already applied via BLIND
       submitBid(st, bi.seat, Number(bi.raw));
     }
-    for (const pl of trickPlays) {
+    let playStart = 0;
+    if (midgameMeta && trickPlays.length >= midgameMeta.count * 4) {
+      const synCount = midgameMeta.count;
+      const wQueue = [];
+      for (let s = 0; s < 4; s++) {
+        for (let k = 0; k < (midgameMeta.won[s] || 0); k++) wQueue.push(s);
+      }
+      while (wQueue.length < synCount) wQueue.push(0);
+      for (let t = 0; t < synCount; t++) {
+        const chunk = trickPlays.slice(t * 4, t * 4 + 4);
+        for (const pl of chunk) {
+          const idx = st.hands[pl.seat].indexOf(pl.card);
+          if (idx < 0) throw new Error('Midgame card not in seat hand: ' + PC.cardCode(pl.card));
+          st.hands[pl.seat].splice(idx, 1);
+        }
+        const winner = wQueue[t];
+        st.completedTricks.push({ no: t + 1, leadSeat: winner, plays: chunk, winner });
+      }
+      st.tricksWon = midgameMeta.won.slice();
+      st.trickNo = synCount + 1;
+      st.leadSeat = midgameMeta.lead;
+      st.turn = midgameMeta.lead;
+      st.spadesBroken = midgameMeta.broken;
+      st.syntheticTricks = synCount;
+      st.syntheticWon = midgameMeta.won.slice();
+      st.syntheticLead = midgameMeta.lead;
+      st.syntheticBroken = midgameMeta.broken;
+      playStart = synCount * 4;
+    }
+    for (let i = playStart; i < trickPlays.length; i++) {
+      const pl = trickPlays[i];
       playCard(st, pl.seat, pl.card);
     }
     return st;
@@ -4091,7 +4172,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       initialHands,
       blindNilDecided: [true, true, true, true],
       isBlindNil: spec.isBlindNil ? spec.isBlindNil.slice() : [false, false, false, false],
-      blindDecisions: [null, null, null, null],
+      blindDecisions: rules.blindNil
+        ? [0, 1, 2, 3].map(s => ({ seat: s, blindNil: Boolean(spec.isBlindNil && spec.isBlindNil[s]) }))
+        : [null, null, null, null],
       bids: spec.bids.slice(),
       bidHistory: spec.bids.map((b, s) => ({ seat: s, bid: b, blindNil: Boolean(spec.isBlindNil && spec.isBlindNil[s]) })),
       tricksWon: spec.tricksWon.slice(),
@@ -4108,7 +4191,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       initialMatchScores: spec.matchScores ? spec.matchScores.slice() : [120, 120],
       initialMatchBags: spec.matchBags ? spec.matchBags.slice() : [0, 0],
       lastRoundScore: null,
-      matchWinner: null
+      matchWinner: null,
+      syntheticTricks: trickCount,
+      syntheticWon: spec.tricksWon.slice(),
+      syntheticLead: cur.length ? cur[0].seat : (spec.turn != null ? spec.turn : 0),
+      syntheticBroken: Boolean(spec.spadesBroken)
     };
     if (!verifyConservation(st)) throw new Error('Puzzle conservation failed: ' + spec.id);
     return st;
@@ -4343,6 +4430,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     submitBlindNil,
     submitBid,
     playCard,
+    playRemoteCard,
     createVisibleState,
     verifyConservation,
     exportRecord,
@@ -4860,25 +4948,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     return dMy - dOpp;
   }
 
-  // Exact minimax solver when total cards left per player <= 2 (super fast, exact!)
-  function exactSolve(simState, myTeam) {
-    if (simState.phase === 'round_end' || simState.phase === 'match_end') {
-      return teamUtility(simState, myTeam);
-    }
-    const seat = simState.turn;
-    const legal = C.getLegalCards(simState, seat);
-    const maximizing = C.teamOf(seat) === myTeam;
-    let best = maximizing ? -Infinity : Infinity;
-    for (const card of legal) {
-      const next = C.cloneState(simState);
-      C.playCard(next, seat, card);
-      const val = exactSolve(next, myTeam);
-      if (maximizing) { if (val > best) best = val; }
-      else { if (val < best) best = val; }
-    }
-    return best;
-  }
-
   // Zero-allocation smart rollout policy (preserves trumps, leads winners/short suits, respects Nil & bags)
   function fastRolloutPick(sim, seat, legal) {
     if (legal.length === 1) return legal[0];
@@ -5190,7 +5259,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     }
 
     if (vs.phase === 'playing' && vs.legalCards.length) {
-      const ranked = evaluateCardsCRN(vs, vs.legalCards, 10, true).map(r => ({
+      const hw = vs.hand.length <= 2 ? 0.10 : 0.30;
+      const ranked = evaluateCardsCRN(vs, vs.legalCards, 10, true, hw).map(r => ({
         card: r.card,
         ev: Math.round(r.ev),
         winTrickPct: r.teamWinTrickPct,
@@ -5306,6 +5376,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
 
     // Live match state
     game: null,
+    currentSeed: '',
+    confirmNewUntil: 0,
+    confirmResetUntil: 0,
     undoStack: [],
     redoStack: [],
     selectedCard: null,
@@ -5455,17 +5528,49 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
   function setFelt(theme) {
     app.felt = ['pine', 'linen', 'navy', 'dark'].includes(theme) ? theme : 'pine';
     document.documentElement.dataset.felt = app.felt;
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      const el = document.getElementById(id);
-      if (el) el.value = app.felt;
-    }
+    const el = document.getElementById('helpFeltSelect');
+    if (el) el.value = app.felt;
   }
 
   function setFourColor(on) {
     app.fourColor = Boolean(on);
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      const el = document.getElementById(id);
-      if (el) el.checked = app.fourColor;
+    const el = document.getElementById('helpFourColor');
+    if (el) el.checked = app.fourColor;
+  }
+
+  function normalizeSeed(raw) {
+    return String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+  }
+
+  function genDealSeed() {
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      return (buf[0] >>> 0).toString(36).padStart(6, '0').slice(0, 7);
+    }
+    return Math.floor(Math.random() * 0xffffffff).toString(36).padStart(6, '0').slice(0, 7);
+  }
+
+  function seedToUint32(seed) {
+    let h = 2166136261 >>> 0;
+    const str = String(seed || '1');
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h || 1;
+  }
+
+  function relayToOthers(excludePeerId, payload) {
+    if (!app.transport || !app.isHost) return;
+    for (const [peerId, entry] of app.transport.conns.entries()) {
+      if (peerId === excludePeerId || !entry.open) continue;
+      if (entry.role === 'spectator') {
+        const safe = P2P.filterForSpectator(payload);
+        if (safe) entry.send(safe);
+      } else {
+        entry.send(payload);
+      }
     }
   }
 
@@ -5537,9 +5642,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     const prev = app.game;
     const isNextInMatch = Boolean(o.continueMatch && prev && prev.phase === 'round_end');
     const dealer = o.dealer != null ? o.dealer : (isNextInMatch ? C.nextSeat(prev.dealer) : 3);
-    const roundNo = isNextInMatch ? (prev.roundNo + 1) : 1;
-    const matchScores = isNextInMatch ? prev.matchScores.slice() : [0, 0];
-    const matchBags = isNextInMatch ? prev.matchBags.slice() : [0, 0];
+    const roundNo = o.roundNo != null ? o.roundNo : (isNextInMatch ? (prev.roundNo + 1) : 1);
+    const matchScores = Array.isArray(o.matchScores) ? o.matchScores.slice() : (isNextInMatch ? prev.matchScores.slice() : [0, 0]);
+    const matchBags = Array.isArray(o.matchBags) ? o.matchBags.slice() : (isNextInMatch ? prev.matchBags.slice() : [0, 0]);
+
+    let rng;
+    if (!o.hands && !o.remotePublicView) {
+      app.currentSeed = normalizeSeed(o.seed) || genDealSeed();
+      rng = C.mulberry32(seedToUint32(app.currentSeed));
+    } else {
+      app.currentSeed = '';
+    }
 
     app.game = C.createRound({
       rules: app.rules,
@@ -5547,8 +5660,52 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       roundNo,
       matchScores,
       matchBags,
-      hands: o.hands
+      hands: o.hands,
+      rng
     });
+
+    if (o.remotePublicView) {
+      // Guest / Spectator public view: never hold locally shuffled fake cards for hidden seats.
+      app.game.hands = [0, 1, 2, 3].map(() => Array(13).fill(-1));
+      app.game.initialHands = [[], [], [], []];
+      const sync = o.syncState;
+      if (sync) {
+        if (app.game.phase === 'blind_decision' && Array.isArray(sync.blindDecisions)) {
+          for (let i = 1; i <= 4; i++) {
+            const s = (app.game.dealer + i) & 3;
+            const bd = sync.blindDecisions[s];
+            if (bd && app.game.phase === 'blind_decision' && app.game.turn === s) {
+              C.submitBlindNil(app.game, s, bd.blindNil);
+            }
+          }
+        }
+        if (Array.isArray(sync.bidHistory)) {
+          for (const bh of sync.bidHistory) {
+            if (bh.blindNil) continue;
+            if (app.game.phase === 'bidding' && app.game.turn === bh.seat) {
+              C.submitBid(app.game, bh.seat, bh.bid);
+            }
+          }
+        }
+        if (Array.isArray(sync.completedTricks)) {
+          for (const tr of sync.completedTricks) {
+            for (const pl of tr.plays) {
+              if (app.game.phase === 'playing' && app.game.turn === pl.seat) {
+                C.playRemoteCard(app.game, pl.seat, pl.card, -1);
+              }
+            }
+          }
+        }
+        if (Array.isArray(sync.currentTrick)) {
+          for (const pl of sync.currentTrick) {
+            if (app.game.phase === 'playing' && app.game.turn === pl.seat) {
+              C.playRemoteCard(app.game, pl.seat, pl.card, -1);
+            }
+          }
+        }
+      }
+    }
+
     app.undoStack = [];
     app.redoStack = [];
 
@@ -5588,18 +5745,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     persist();
   }
 
-  function applyActionBlindNil(seat, chooseBlindNil, fromRemote) {
+  function applyActionBlindNil(seat, chooseBlindNil, fromRemote, fromPeer) {
     if (!app.game || app.game.phase !== 'blind_decision' || app.game.turn !== seat) return false;
     if (!fromRemote) pushUndoSnapshot();
     C.submitBlindNil(app.game, seat, chooseBlindNil);
-    if (app.mode === 'p2p' && !fromRemote && app.transport) {
-      app.transport.broadcast({ type: 'game_blind', seat, blindNil: Boolean(chooseBlindNil) });
+    if (app.mode === 'p2p' && app.transport) {
+      const payload = { type: 'game_blind', seat, blindNil: Boolean(chooseBlindNil) };
+      if (!fromRemote) app.transport.broadcast(payload);
+      else if (app.isHost) relayToOthers(fromPeer, payload);
     }
     afterStateStep(false);
     return true;
   }
 
-  function applyActionBid(seat, bid, fromRemote) {
+  function applyActionBid(seat, bid, fromRemote, fromPeer) {
     if (!app.game || app.game.phase !== 'bidding' || app.game.turn !== seat) return false;
     if (!fromRemote) pushUndoSnapshot();
     C.submitBid(app.game, seat, bid);
@@ -5607,21 +5766,35 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       if (bid === app.activePuzzle.goal.bid) showToast(t('puzzleSolved'));
       else showToast(t('puzzleTryAgain'));
     }
-    if (app.mode === 'p2p' && !fromRemote && app.transport) {
-      app.transport.broadcast({ type: 'game_bid', seat, bid });
+    if (app.mode === 'p2p' && app.transport) {
+      const payload = { type: 'game_bid', seat, bid };
+      if (!fromRemote) app.transport.broadcast(payload);
+      else if (app.isHost) relayToOthers(fromPeer, payload);
     }
     afterStateStep(false);
     return true;
   }
 
-  function applyActionPlay(seat, cardId, fromRemote) {
+  function applyActionPlay(seat, cardId, fromRemote, fromPeer) {
     if (!app.game || app.game.phase !== 'playing' || app.game.turn !== seat) return false;
-    const legal = C.getLegalCards(app.game, seat);
-    if (!legal.includes(cardId)) return false;
+    const isRemoteHiddenSeat = Boolean(fromRemote && app.mode === 'p2p' && !app.isHost && seat !== app.mySeat);
+
+    if (!isRemoteHiddenSeat) {
+      const legal = C.getLegalCards(app.game, seat);
+      if (!legal.includes(cardId)) return false;
+    }
 
     if (!fromRemote) pushUndoSnapshot();
     const prevTrickCount = app.game.completedTricks.length;
-    C.playCard(app.game, seat, cardId);
+    if (isRemoteHiddenSeat) {
+      try {
+        C.playRemoteCard(app.game, seat, cardId, app.mySeat);
+      } catch {
+        return false;
+      }
+    } else {
+      C.playCard(app.game, seat, cardId);
+    }
     app.selectedCard = null;
     app.hintCard = null;
 
@@ -5631,8 +5804,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       else showToast(t('puzzleTryAgain'));
     }
 
-    if (app.mode === 'p2p' && !fromRemote && app.transport) {
-      app.transport.broadcast({ type: 'game_play', seat, card: cardId });
+    if (app.mode === 'p2p' && app.transport) {
+      const payload = { type: 'game_play', seat, card: cardId };
+      if (!fromRemote) app.transport.broadcast(payload);
+      else if (app.isHost) relayToOthers(fromPeer, payload);
     }
 
     const trickJustEnded = app.game.completedTricks.length > prevTrickCount;
@@ -5641,6 +5816,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       app.showingCompleteTrick = true;
       if (app.game.phase === 'round_end' || app.game.phase === 'match_end') {
         recordMatchStatsIfNeeded();
+        if (app.mode === 'p2p' && app.isHost && app.transport) {
+          app.transport.broadcast({
+            type: 'showdown_reveal',
+            initialHands: app.game.initialHands
+          });
+        }
       }
       renderAll();
       clearTimeout(app.trickPauseTimer);
@@ -5767,8 +5948,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     renderAll();
   }
 
-  // ---- Zero-Trust Mental Poker (SRA) + P2P ----
-  function startP2PRound(roomCode) {
+  // ---- Encrypted P2P + Host-run 257-bit SRA Deal ----
+  function buildPublicSyncState() {
+    if (!app.game) return null;
+    return {
+      blindDecisions: app.game.blindDecisions,
+      bidHistory: app.game.bidHistory,
+      completedTricks: app.game.completedTricks,
+      currentTrick: app.game.currentTrick
+    };
+  }
+
+  function startP2PRound(roomCode, opts) {
+    const o = opts || {};
     const playerIds = ['S0', 'S1', 'S2', 'S3'];
     const deckMap = C.deckForRules(app.rules);
     const protocol = MP.runFullProtocol(playerIds, { deckSize: 52, handSize: 13 });
@@ -5778,12 +5970,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     const verified = MP.verifyProofBundle(proof);
 
     // Note: write crypto verification AFTER startNewRound() so it isn't cleared!
-    startNewRound({ hands: mappedHands, keepCrypto: true });
+    startNewRound({ hands: mappedHands, keepCrypto: true, continueMatch: Boolean(o.continueMatch) });
     app.cryptoProofOk = verified.ok;
     app.cryptoVerified = verified.ok;
     if (app.transport && app.isHost) {
       app.transport.broadcast({
         type: 'round_init',
+        newRound: true,
         rules: app.rules,
         dealer: app.game.dealer,
         roundNo: app.game.roundNo,
@@ -5807,36 +6000,64 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
   function handleP2PMessage(msg, fromPeer) {
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'game_blind') {
-      applyActionBlindNil(msg.seat, msg.blindNil, true);
+      applyActionBlindNil(msg.seat, msg.blindNil, true, fromPeer);
     } else if (msg.type === 'game_bid') {
-      applyActionBid(msg.seat, msg.bid, true);
+      applyActionBid(msg.seat, msg.bid, true, fromPeer);
     } else if (msg.type === 'game_play') {
-      applyActionPlay(msg.seat, msg.card, true);
+      applyActionPlay(msg.seat, msg.card, true, fromPeer);
     } else if (msg.type === 'seat_assign') {
       app.mySeat = msg.seat;
       app.spectating = msg.role === 'spectator';
       app.rules = C.normalizeRules(msg.rules || app.rules);
       app.cryptoVerified = Boolean(msg.cryptoVerified);
       app.cryptoProofOk = app.cryptoVerified;
-      startNewRound({ keepCrypto: true });
+      startNewRound({
+        keepCrypto: true,
+        remotePublicView: true,
+        dealer: msg.dealer,
+        roundNo: msg.roundNo,
+        matchScores: msg.matchScores,
+        matchBags: msg.matchBags,
+        syncState: msg.syncState
+      });
       showToast(t('roomJoined', { code: app.roomCode }));
     } else if (msg.type === 'private_hand' && !app.spectating) {
       if (app.game && msg.seat === app.mySeat && Array.isArray(msg.cards)) {
-        app.game.hands[msg.seat] = C.sortCards(msg.cards, app.sortMode, app.rules);
-        app.game.initialHands[msg.seat] = app.game.hands[msg.seat].slice();
+        const playedSet = new Set();
+        for (const tr of app.game.completedTricks) for (const p of tr.plays) playedSet.add(p.card);
+        for (const p of app.game.currentTrick) playedSet.add(p.card);
+        const initSorted = C.sortCards(msg.cards, app.sortMode, app.rules);
+        app.game.initialHands[msg.seat] = initSorted.slice();
+        app.game.hands[msg.seat] = initSorted.filter(c => !playedSet.has(c));
         renderAll();
       }
     } else if (msg.type === 'round_init') {
       app.rules = C.normalizeRules(msg.rules || app.rules);
       app.cryptoVerified = Boolean(msg.cryptoVerified);
       app.cryptoProofOk = app.cryptoVerified;
-      if (!app.isHost && app.game) {
-        app.game.rules = app.rules;
-        app.game.dealer = msg.dealer;
-        app.game.matchScores = msg.matchScores || [0, 0];
-        app.game.matchBags = msg.matchBags || [0, 0];
+      if (!app.isHost) {
+        if (msg.newRound || !app.game) {
+          startNewRound({
+            keepCrypto: true,
+            remotePublicView: true,
+            dealer: msg.dealer,
+            roundNo: msg.roundNo,
+            matchScores: msg.matchScores,
+            matchBags: msg.matchBags
+          });
+        } else {
+          app.game.rules = app.rules;
+          app.game.dealer = msg.dealer;
+          app.game.matchScores = msg.matchScores || [0, 0];
+          app.game.matchBags = msg.matchBags || [0, 0];
+        }
       }
       renderAll();
+    } else if (msg.type === 'showdown_reveal') {
+      if (!app.isHost && app.game && Array.isArray(msg.initialHands) && msg.initialHands.length === 4) {
+        app.game.initialHands = msg.initialHands.map(h => Array.isArray(h) ? h.slice() : []);
+        renderResultOverlay();
+      }
     } else if (msg.type === 'undo_request') {
       openUndoConsent(seatName(msg.fromSeat), () => {
         if (app.transport) app.transport.broadcast({ type: 'undo_accept' });
@@ -5885,12 +6106,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       },
       onPeerJoin: (peerId, role) => {
         if (!app.isHost) return;
+        const baseAssign = {
+          rules: app.rules,
+          cryptoVerified: app.cryptoVerified,
+          dealer: app.game ? app.game.dealer : 3,
+          roundNo: app.game ? app.game.roundNo : 1,
+          matchScores: app.game ? app.game.matchScores : [0, 0],
+          matchBags: app.game ? app.game.matchBags : [0, 0],
+          syncState: buildPublicSyncState()
+        };
         if (role === 'spectator') {
           app.spectatorCount += 1;
-          app.transport.sendTo(peerId, {
-            type: 'seat_assign', role: 'spectator', seat: -1,
-            rules: app.rules, cryptoVerified: app.cryptoVerified
-          });
+          app.transport.sendTo(peerId, Object.assign({ type: 'seat_assign', role: 'spectator', seat: -1 }, baseAssign));
         } else {
           const used = new Set([0, ...app.p2pPeers.values()]);
           const assign = [2, 1, 3].find(s => !used.has(s));
@@ -5899,10 +6126,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
             return;
           }
           app.p2pPeers.set(peerId, assign);
-          app.transport.sendTo(peerId, {
-            type: 'seat_assign', role: 'player', seat: assign,
-            rules: app.rules, cryptoVerified: app.cryptoVerified
-          });
+          app.transport.sendTo(peerId, Object.assign({ type: 'seat_assign', role: 'player', seat: assign }, baseAssign));
           if (app.game) {
             app.transport.sendTo(peerId, {
               type: 'private_hand', seat: assign, cards: app.game.initialHands[assign]
@@ -6573,7 +6797,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     for (let s = 0; s < 4; s++) {
       const row = document.createElement('div');
       row.className = 'sd-row';
-      row.textContent = `${seatName(s)} (${seatBidText(s)}): ` + st.initialHands[s].map(c => PC.cardLabel(c)).join(' ');
+      const handArr = Array.isArray(st.initialHands[s]) ? st.initialHands[s] : [];
+      const handTxt = handArr.length ? handArr.map(c => PC.cardLabel(c)).join(' ') : '-';
+      row.textContent = `${seatName(s)} (${seatBidText(s)}): ${handTxt}`;
       sd.appendChild(row);
     }
 
@@ -6650,8 +6876,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     document.getElementById('rAllowLeadSpades').checked = app.rules.allowLeadSpades;
     document.getElementById('rNilTricksAsBags').checked = app.rules.nilTricksAsBags;
     document.getElementById('assistPolicySelect').value = app.assistPolicy;
-    document.getElementById('feltSelect').value = app.felt;
-    document.getElementById('fourColorToggle').checked = app.fourColor;
     renderSeatConfigUI();
     updateRoomInfoUI();
   }
@@ -6677,6 +6901,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       params.set('puzzle', o.puzzleId || app.activePuzzle.id);
       desc.textContent = t('shareDescPuzzle');
     } else {
+      if (app.currentSeed) params.set('seed', app.currentSeed);
       desc.textContent = t('shareDescMatch');
     }
     const targetUrl = base + '?' + params.toString();
@@ -6857,11 +7082,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       persist();
       renderAll();
     });
-    document.getElementById('clearSelBtn').addEventListener('click', () => {
-      app.selectedCard = null;
-      app.hintCard = null;
-      renderSeatsAndTrick();
-    });
 
     // Toolbar
     document.getElementById('undoBtn').addEventListener('click', requestUndo);
@@ -6871,12 +7091,36 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       persist();
       renderAll();
     });
-    document.getElementById('newRoundBtn').addEventListener('click', () => startNewRound());
+    document.getElementById('newRoundBtn').addEventListener('click', () => {
+      const st = app.game;
+      const inProgress = Boolean(st && st.phase !== 'round_end' && st.phase !== 'match_end' &&
+        (st.bidHistory.length > 0 || st.completedTricks.length > 0 || st.currentTrick.length > 0));
+      const now = Date.now();
+      if (inProgress && now > app.confirmNewUntil) {
+        app.confirmNewUntil = now + 3000;
+        showToast(t('confirmNewRound'));
+        return;
+      }
+      app.confirmNewUntil = 0;
+      if (app.mode === 'p2p') {
+        if (app.isHost) startP2PRound(app.roomCode);
+        else showToast(t('waitingHostNext'));
+      } else {
+        startNewRound();
+      }
+    });
     document.getElementById('modeBtn').addEventListener('click', () => {
       syncModeDialogFields();
       document.getElementById('modeDialog').showModal();
     });
     document.getElementById('resetScoreBtn').addEventListener('click', () => {
+      const now = Date.now();
+      if (now > app.confirmResetUntil) {
+        app.confirmResetUntil = now + 3000;
+        showToast(t('confirmResetScores'));
+        return;
+      }
+      app.confirmResetUntil = 0;
       const k = app.mode === 'solo' ? 'solo' : 'multi';
       app.stats[k] = { rounds: 0, wins: 0, nsTotal: 0, ewTotal: 0 };
       persist();
@@ -6886,8 +7130,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
 
     // End-of-round overlay buttons
     document.getElementById('resultNextBtn').addEventListener('click', () => {
-      if (app.game && app.game.phase === 'round_end') startNewRound({ continueMatch: true });
-      else startNewRound();
+      const cont = Boolean(app.game && app.game.phase === 'round_end');
+      if (app.mode === 'p2p') {
+        if (app.isHost) startP2PRound(app.roomCode, { continueMatch: cont });
+        else showToast(t('waitingHostNext'));
+      } else if (cont) {
+        startNewRound({ continueMatch: true });
+      } else {
+        startNewRound();
+      }
     });
     document.getElementById('resultReplayBtn').addEventListener('click', () => {
       app.replayActive = true;
@@ -6957,8 +7208,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         app.aiLevels[Number(lSel.dataset.seatLv)] = Number(lSel.value) || 4;
       }
       app.assistPolicy = document.getElementById('assistPolicySelect').value;
-      setFelt(document.getElementById('feltSelect').value);
-      setFourColor(document.getElementById('fourColorToggle').checked);
       if (nextMode !== 'p2p' && app.transport) closeP2P(true);
       app.mode = nextMode;
       persist();
@@ -7089,12 +7338,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       mode: app.mode,
       preset: app.rules.preset,
       rules: app.rules,
+      seed: app.currentSeed,
+      mySeat: app.mySeat,
       phase: app.game ? app.game.phase : '',
       room: app.roomCode,
       cryptoVerified: app.cryptoVerified,
       handCount: app.game ? app.game.hands[currentViewerSeat() >= 0 ? currentViewerSeat() : 0].length : 0,
       selected: app.selectedCard,
       trickNo: app.game ? app.game.trickNo : 0,
+      completedTricks: app.game ? app.game.completedTricks.length : 0,
       turn: app.game ? app.game.turn : -1
     }),
     setRulesPreset: preset => {
@@ -7123,6 +7375,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
 
     const pzId = params.get('puzzle');
     const rmCode = params.get('room');
+    const seedParam = params.get('seed');
     if (pzId && loadPuzzle(pzId)) {
       return;
     }
@@ -7131,7 +7384,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       startP2PTransport({ isHost: false, roomCode: rmCode, transport: 'webrtc', role: 'player' });
       return;
     }
-    startNewRound();
+    startNewRound({ seed: seedParam });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

@@ -225,7 +225,11 @@
       initialMatchScores: (st.initialMatchScores || st.matchScores).slice(),
       initialMatchBags: (st.initialMatchBags || st.matchBags).slice(),
       lastRoundScore: st.lastRoundScore ? JSON.parse(JSON.stringify(st.lastRoundScore)) : null,
-      matchWinner: st.matchWinner
+      matchWinner: st.matchWinner,
+      syntheticTricks: st.syntheticTricks || 0,
+      syntheticWon: st.syntheticWon ? st.syntheticWon.slice() : null,
+      syntheticLead: st.syntheticLead != null ? st.syntheticLead : null,
+      syntheticBroken: Boolean(st.syntheticBroken)
     };
   }
 
@@ -449,12 +453,7 @@
     return state;
   }
 
-  function playCard(state, seat, cardId) {
-    if (state.phase !== 'playing') throw new Error('Not in playing phase');
-    if (seat !== state.turn) throw new Error('Not seat ' + seat + ' turn');
-    const legal = getLegalCards(state, seat);
-    if (!legal.includes(cardId)) throw new Error('Illegal card ' + cardId + ' for seat ' + seat);
-
+  function commitPlayToTrick(state, seat, cardId) {
     const isLead = state.currentTrick.length === 0;
     const leadSuit = isLead ? effSuit(cardId, state.rules) : effSuit(state.currentTrick[0].card, state.rules);
     const playedSuit = effSuit(cardId, state.rules);
@@ -468,7 +467,8 @@
 
     const hand = state.hands[seat];
     const idx = hand.indexOf(cardId);
-    hand.splice(idx, 1);
+    if (idx >= 0) hand.splice(idx, 1);
+    else hand.pop();
     state.currentTrick.push({ seat, card: cardId });
 
     if (state.currentTrick.length === 4) {
@@ -508,6 +508,35 @@
       state.turn = nextSeat(seat);
     }
     return state;
+  }
+
+  function playCard(state, seat, cardId) {
+    if (state.phase !== 'playing') throw new Error('Not in playing phase');
+    if (seat !== state.turn) throw new Error('Not seat ' + seat + ' turn');
+    const legal = getLegalCards(state, seat);
+    if (!legal.includes(cardId)) throw new Error('Illegal card ' + cardId + ' for seat ' + seat);
+    return commitPlayToTrick(state, seat, cardId);
+  }
+
+  // Public-view play handler for P2P guests/spectators who do not hold other seats' private hands.
+  function playRemoteCard(state, seat, cardId, viewerSeat) {
+    if (!state || state.phase !== 'playing') throw new Error('Not in playing phase');
+    if (seat !== state.turn) throw new Error('Not seat ' + seat + ' turn');
+    if (!state.deckIds.includes(cardId)) throw new Error('Unknown card ' + cardId);
+    if (!state.hands[seat] || state.hands[seat].length === 0) throw new Error('Seat ' + seat + ' has no cards left');
+
+    for (const tr of state.completedTricks) {
+      for (const p of tr.plays) {
+        if (p.card === cardId) throw new Error('Card already played: ' + cardId);
+      }
+    }
+    for (const p of state.currentTrick) {
+      if (p.card === cardId) throw new Error('Card already played in trick: ' + cardId);
+    }
+    if (viewerSeat >= 0 && viewerSeat <= 3 && seat !== viewerSeat && state.hands[viewerSeat].includes(cardId)) {
+      throw new Error('Remote card conflicts with viewer hand: ' + cardId);
+    }
+    return commitPlayToTrick(state, seat, cardId);
   }
 
   // Strictly isolated visible state — NEVER exposes opponents' hidden cards or partner's hidden cards!
@@ -590,6 +619,9 @@
     for (let s = 0; s < 4; s++) {
       lines.push(`S${s}: ` + state.initialHands[s].map(c => PC.cardCode(c)).join(' '));
     }
+    if (state.syntheticTricks > 0) {
+      lines.push(`MIDGAME: ${state.syntheticTricks} ${(state.syntheticWon || [0, 0, 0, 0]).join(',')} ${state.syntheticLead != null ? state.syntheticLead : 0} ${state.syntheticBroken ? 1 : 0}`);
+    }
     const bnList = [];
     for (let i = 1; i <= 4; i++) {
       const s = (state.dealer + i) & 3;
@@ -622,12 +654,23 @@
     const blindEntries = [];
     const bidEntries = [];
     const trickPlays = [];
+    let midgameMeta = null;
 
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i];
       if (line.startsWith('RULES:')) rules = decodeRules(line.slice(6).trim());
       else if (line.startsWith('DEALER:')) dealer = Number(line.slice(7).trim());
       else if (line.startsWith('ROUND:')) roundNo = Math.max(1, Number(line.slice(6).trim()) || 1);
+      else if (line.startsWith('MIDGAME:')) {
+        const parts = line.slice(8).trim().split(/\s+/);
+        const synCount = Number(parts[0]);
+        const synWon = (parts[1] || '0,0,0,0').split(',').map(Number);
+        const synLead = Number(parts[2]);
+        const synBroken = parts[3] === '1';
+        if (Number.isInteger(synCount) && synCount > 0 && synWon.length === 4 && synWon.every(Number.isInteger)) {
+          midgameMeta = { count: synCount, won: synWon, lead: Number.isInteger(synLead) ? synLead : 0, broken: synBroken };
+        }
+      }
       else if (line.startsWith('SCORES:')) {
         const parts = line.slice(7).split(',').map(x => Number(x.trim()));
         if (parts.length !== 2 || !parts.every(Number.isFinite)) throw new Error('Invalid SCORES');
@@ -695,7 +738,37 @@
       if (bi.raw === 'BN') continue; // already applied via BLIND
       submitBid(st, bi.seat, Number(bi.raw));
     }
-    for (const pl of trickPlays) {
+    let playStart = 0;
+    if (midgameMeta && trickPlays.length >= midgameMeta.count * 4) {
+      const synCount = midgameMeta.count;
+      const wQueue = [];
+      for (let s = 0; s < 4; s++) {
+        for (let k = 0; k < (midgameMeta.won[s] || 0); k++) wQueue.push(s);
+      }
+      while (wQueue.length < synCount) wQueue.push(0);
+      for (let t = 0; t < synCount; t++) {
+        const chunk = trickPlays.slice(t * 4, t * 4 + 4);
+        for (const pl of chunk) {
+          const idx = st.hands[pl.seat].indexOf(pl.card);
+          if (idx < 0) throw new Error('Midgame card not in seat hand: ' + PC.cardCode(pl.card));
+          st.hands[pl.seat].splice(idx, 1);
+        }
+        const winner = wQueue[t];
+        st.completedTricks.push({ no: t + 1, leadSeat: winner, plays: chunk, winner });
+      }
+      st.tricksWon = midgameMeta.won.slice();
+      st.trickNo = synCount + 1;
+      st.leadSeat = midgameMeta.lead;
+      st.turn = midgameMeta.lead;
+      st.spadesBroken = midgameMeta.broken;
+      st.syntheticTricks = synCount;
+      st.syntheticWon = midgameMeta.won.slice();
+      st.syntheticLead = midgameMeta.lead;
+      st.syntheticBroken = midgameMeta.broken;
+      playStart = synCount * 4;
+    }
+    for (let i = playStart; i < trickPlays.length; i++) {
+      const pl = trickPlays[i];
       playCard(st, pl.seat, pl.card);
     }
     return st;
@@ -772,7 +845,9 @@
       initialHands,
       blindNilDecided: [true, true, true, true],
       isBlindNil: spec.isBlindNil ? spec.isBlindNil.slice() : [false, false, false, false],
-      blindDecisions: [null, null, null, null],
+      blindDecisions: rules.blindNil
+        ? [0, 1, 2, 3].map(s => ({ seat: s, blindNil: Boolean(spec.isBlindNil && spec.isBlindNil[s]) }))
+        : [null, null, null, null],
       bids: spec.bids.slice(),
       bidHistory: spec.bids.map((b, s) => ({ seat: s, bid: b, blindNil: Boolean(spec.isBlindNil && spec.isBlindNil[s]) })),
       tricksWon: spec.tricksWon.slice(),
@@ -789,7 +864,11 @@
       initialMatchScores: spec.matchScores ? spec.matchScores.slice() : [120, 120],
       initialMatchBags: spec.matchBags ? spec.matchBags.slice() : [0, 0],
       lastRoundScore: null,
-      matchWinner: null
+      matchWinner: null,
+      syntheticTricks: trickCount,
+      syntheticWon: spec.tricksWon.slice(),
+      syntheticLead: cur.length ? cur[0].seat : (spec.turn != null ? spec.turn : 0),
+      syntheticBroken: Boolean(spec.spadesBroken)
     };
     if (!verifyConservation(st)) throw new Error('Puzzle conservation failed: ' + spec.id);
     return st;
@@ -1024,6 +1103,7 @@
     submitBlindNil,
     submitBid,
     playCard,
+    playRemoteCard,
     createVisibleState,
     verifyConservation,
     exportRecord,
