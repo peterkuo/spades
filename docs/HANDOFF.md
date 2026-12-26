@@ -59,6 +59,12 @@ node tools/test-e2e-edge.mjs
   2. **手機端工具列解放與觸控防呆**：將 `.side-toolbar`（悔棋／前進／評估／新局／模式）搬離手機會隱藏的 `.pane-side`，於牌桌頂端常駐單手可達；刪除手牌列冗餘 `Clear` 鍵；手機 `.bid-btn` 高度升至 `44px`、隱藏左右家難辨迷你牌背；`#newRoundBtn`（進行中）與 `#resetScoreBtn` 補上兩段式防誤觸確認。
   3. **JJDD 殘局牌譜往返＋80/20 減肥＋同副牌種子**：修復 `makeMidgamePuzzle` 的 `blindDecisions` 與 `MIDGAME:` 標記，10 道殘局（含 `p9-jjdd-boss`）全數支援 `SPADES-RECORD v1` 匯出與還原；頂列 `#language` 收進 `？` 對話框、移除 `#modeDialog` 重複外觀設定；一般對局分享連結加入 `?seed=` 支援同副牌挑戰；清理 `spades-ai.js` 重複 `exactSolve` 死碼並對齊 `◎ Eval` 與 `Hint` 權重。
   4. **自動化驗證全數通過**：`verify.mjs` 17/17 PASS、`test-properties.mjs`（含 10/10 殘局牌譜往返）PASS、`test-crypto-p2p.mjs` PASS、`test-e2e-edge.mjs`（含雙分頁 P2P 實打完整第 1 墩同步與手機工具列可見性）PASS、`stability-lint` 0 error / 0 warn、`stability-smoke` 5/5 gates、`offline.html` 已重建同步至 `v002`。
+- **2026-12-26 七點式靜態邏輯審查 ＋ 1,000 局無頭壓測（QA 修復，維持 `v002`）**：
+  1. `spades-core.js`：補齊 `seq` / `controllerEpoch` / 有界 `processedReqIds`（≤256）、統一 `applyAction`（冪等/亂序/控制權檢查置於終局判斷前）與不依賴全域的 `sanitizeStateForPlayer`；對齊 `createRound`/`cloneState` 之 `synthetic*` 鍵確保 JSON 往返對稱；`playRemoteCard`/`createVisibleState` 改用 `Number.isInteger(viewerSeat)` 阻擋 `null`/`''`/`false` 誤轉 0 號位，並於 `importRecord` 擋下空字串 `DEALER:`/`MIDGAME:`。
+  2. `p2p-net.js`：`filterForSpectator` 內建機密訊息黑名單（不依賴 `root.MentalPoker`）；`close()` 補清 `seenMsgIds` 並歸零 `heartbeatTimer`。
+  3. `app.js`：`scheduleTurnAdvance()` 回呼內二次核對 `phase`/`roundNo`/`trickNo`/`seq`/`controllerEpoch`/`curtainSeat`/`!isHumanSeat`；P2P 封包補齊 `reqId`/`roundNo`/`seq`/`controllerEpoch` 與 `epoch_sync` 廣播（`onPeerJoin` 確認有空席後才遞增，與 `onPeerLeave`/`handover_to_ai` 同步清理 `reconnectTimers`）；`performUndo`/`performRedo` 維持 `seq`/`controllerEpoch` 遞增、同步同機 `curtainSeat` 並補呼 `scheduleTurnAdvance()`（`ioImportBtn` 亦同）；`applyModeBtn` 離開 P2P 時 `clearTimers()` 並重設 `spectating=false`、`mySeat=0`。
+  4. **驗證結果**：`tools/state-test.mjs` `PASS: [spades] 1000 games, 0 errors`、`offline.html` 已重建、`verify.mjs` 17/17 PASS、`stability-lint` 0 error / 0 warn、`test-properties.mjs` PASS、`test-differential.mjs` 2,000 局 PASS、`test-crypto-p2p.mjs` PASS、`test-e2e-edge.mjs` PASS（桌面/手機 0px 溢位、雙分頁 P2P 第 1 墩同步、0 console error）。
+  5. `[KNOWN_BUGS_CANDIDATE]` [觀戰切回單機殘留鎖定與跨局 seq 歸零碰撞] 以 silent `closeP2P(true)` 切回單機未重設 `spectating=false`/`mySeat=0` 會令單機永久鎖死於觀戰態，且新一局 `seq` 歸零後未於封包核對 `roundNo` 會放行舊局延遲封包 -> 離開 P2P 必同步重設本機座位與觀戰旗標，跨局封包必核對 `roundNo` 與 `seq`。
 - 歷史紀錄詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)。
 - 待實機項目：iPhone／Android 實機安裝與跨網路 WebRTC 對戰測試。
 

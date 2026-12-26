@@ -35,8 +35,10 @@
 
   function filterForSpectator(msg) {
     if (!msg || typeof msg !== 'object') return null;
-    if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
+    if (msg.type === 'mp_card_key' && msg.scope !== 'public') return null;
+    if (msg.type === 'mp_hand_private' || msg.type === 'mp_key_handover') return null;
     if (msg.type === 'private_hand' || msg.type === 'blind_nil_private') return null;
+    if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
     return msg;
   }
 
@@ -335,12 +337,13 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }
       this.conns.clear();
       this.spectatorIds.clear();
+      this.seenMsgIds.clear();
       if (this.bc) { try { this.bc.close(); } catch { /* ignore */ } this.bc = null; }
       if (this.ws) { try { this.ws.close(); } catch { /* ignore */ } this.ws = null; }
     }

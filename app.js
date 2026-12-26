@@ -99,7 +99,9 @@
     spectatorCount: 0,
     cryptoVerified: false,
     cryptoProofOk: null,
-    reconnectTimers: new Map()
+    reconnectTimers: new Map(),
+    seenRemoteReqIds: new Map(),
+    localReqSeq: 0
   };
 
   function persist() {
@@ -315,6 +317,39 @@
     app.trickPauseTimer = null;
   }
 
+  function nextReqId() {
+    app.localReqSeq = (app.localReqSeq || 0) + 1;
+    return `${app.roomCode || 'L'}:${app.mySeat}:${app.localReqSeq}:${Date.now().toString(36)}`;
+  }
+
+  function acceptRemoteMeta(msg) {
+    if (!app.game) return false;
+    if (Number.isInteger(msg.roundNo) && msg.roundNo !== app.game.roundNo) return false;
+    if (typeof msg.reqId === 'string' && msg.reqId.length > 0) {
+      if (app.seenRemoteReqIds.has(msg.reqId)) return false;
+    }
+    if (Number.isInteger(msg.controllerEpoch) && msg.controllerEpoch < (app.game.controllerEpoch || 0)) return false;
+    if (Number.isInteger(msg.seq) && msg.seq <= (app.game.seq || 0)) return false;
+    if (typeof msg.reqId === 'string' && msg.reqId.length > 0) {
+      app.seenRemoteReqIds.set(msg.reqId, Date.now());
+      if (app.seenRemoteReqIds.size > 512) {
+        const firstKey = app.seenRemoteReqIds.keys().next().value;
+        app.seenRemoteReqIds.delete(firstKey);
+      }
+    }
+    return true;
+  }
+
+  function bumpControllerEpoch(broadcastSync) {
+    if (!app.game) return;
+    app.game.controllerEpoch = (app.game.controllerEpoch || 0) + 1;
+    clearTimeout(app.aiTimer);
+    app.aiTimer = null;
+    if (broadcastSync && app.mode === 'p2p' && app.isHost && app.transport) {
+      app.transport.broadcast({ type: 'epoch_sync', roundNo: app.game.roundNo, controllerEpoch: app.game.controllerEpoch });
+    }
+  }
+
   function pushUndoSnapshot() {
     if (!app.game) return;
     app.undoStack.push(C.cloneState(app.game));
@@ -330,6 +365,7 @@
     app.selectedCard = null;
     app.hintCard = null;
     app.replayActive = false;
+    app.seenRemoteReqIds.clear();
     if (!o.keepPuzzle) app.activePuzzle = null;
     if (!o.keepCrypto) {
       app.cryptoVerified = false;
@@ -442,12 +478,18 @@
     persist();
   }
 
-  function applyActionBlindNil(seat, chooseBlindNil, fromRemote, fromPeer) {
+  function applyActionBlindNil(seat, chooseBlindNil, fromRemote, fromPeer, meta) {
     if (!app.game || app.game.phase !== 'blind_decision' || app.game.turn !== seat) return false;
     if (!fromRemote) pushUndoSnapshot();
     C.submitBlindNil(app.game, seat, chooseBlindNil);
     if (app.mode === 'p2p' && app.transport) {
-      const payload = { type: 'game_blind', seat, blindNil: Boolean(chooseBlindNil) };
+      const payload = {
+        type: 'game_blind', seat, blindNil: Boolean(chooseBlindNil),
+        roundNo: app.game.roundNo,
+        seq: app.game.seq,
+        controllerEpoch: app.game.controllerEpoch || 0,
+        reqId: (meta && meta.reqId) || nextReqId()
+      };
       if (!fromRemote) app.transport.broadcast(payload);
       else if (app.isHost) relayToOthers(fromPeer, payload);
     }
@@ -455,7 +497,7 @@
     return true;
   }
 
-  function applyActionBid(seat, bid, fromRemote, fromPeer) {
+  function applyActionBid(seat, bid, fromRemote, fromPeer, meta) {
     if (!app.game || app.game.phase !== 'bidding' || app.game.turn !== seat) return false;
     if (!fromRemote) pushUndoSnapshot();
     C.submitBid(app.game, seat, bid);
@@ -464,7 +506,13 @@
       else showToast(t('puzzleTryAgain'));
     }
     if (app.mode === 'p2p' && app.transport) {
-      const payload = { type: 'game_bid', seat, bid };
+      const payload = {
+        type: 'game_bid', seat, bid,
+        roundNo: app.game.roundNo,
+        seq: app.game.seq,
+        controllerEpoch: app.game.controllerEpoch || 0,
+        reqId: (meta && meta.reqId) || nextReqId()
+      };
       if (!fromRemote) app.transport.broadcast(payload);
       else if (app.isHost) relayToOthers(fromPeer, payload);
     }
@@ -472,7 +520,7 @@
     return true;
   }
 
-  function applyActionPlay(seat, cardId, fromRemote, fromPeer) {
+  function applyActionPlay(seat, cardId, fromRemote, fromPeer, meta) {
     if (!app.game || app.game.phase !== 'playing' || app.game.turn !== seat) return false;
     const isRemoteHiddenSeat = Boolean(fromRemote && app.mode === 'p2p' && !app.isHost && seat !== app.mySeat);
 
@@ -502,7 +550,13 @@
     }
 
     if (app.mode === 'p2p' && app.transport) {
-      const payload = { type: 'game_play', seat, card: cardId };
+      const payload = {
+        type: 'game_play', seat, card: cardId,
+        roundNo: app.game.roundNo,
+        seq: app.game.seq,
+        controllerEpoch: app.game.controllerEpoch || 0,
+        reqId: (meta && meta.reqId) || nextReqId()
+      };
       if (!fromRemote) app.transport.broadcast(payload);
       else if (app.isHost) relayToOthers(fromPeer, payload);
     }
@@ -558,11 +612,19 @@
     if (isHumanSeat(seat)) return;
 
     const lv = app.mode === 'solo' ? app.globalAiLevel : app.aiLevels[seat];
+    const phaseSnap = app.game.phase;
+    const roundSnap = app.game.roundNo;
+    const trickSnap = app.game.trickNo;
+    const seqSnap = app.game.seq || 0;
+    const epochSnap = app.game.controllerEpoch || 0;
     const vs = C.createVisibleState(app.game, seat);
     const delay = app.activePuzzle ? 360 : 280;
 
     app.aiTimer = setTimeout(() => {
-      if (!app.game || app.game.turn !== seat || app.showingCompleteTrick) return;
+      if (!app.game || app.showingCompleteTrick || app.curtainSeat !== null) return;
+      if (app.game.turn !== seat || app.game.phase !== phaseSnap || app.game.roundNo !== roundSnap ||
+          app.game.trickNo !== trickSnap || (app.game.seq || 0) !== seqSnap ||
+          (app.game.controllerEpoch || 0) !== epochSnap || isHumanSeat(seat)) return;
       if (app.game.phase === 'blind_decision') {
         const pick = AI.decideBlindNil(vs, lv);
         applyActionBlindNil(seat, pick, false);
@@ -587,6 +649,8 @@
     if (!app.undoStack.length) return;
     clearTimers();
     app.showingCompleteTrick = false;
+    const prevSeq = app.game ? (app.game.seq || 0) : 0;
+    const prevEpoch = app.game ? (app.game.controllerEpoch || 0) : 0;
     app.redoStack.push(C.cloneState(app.game));
     // In solo mode, pop back until it's the human's turn so undo feels effortless!
     let prev = app.undoStack.pop();
@@ -597,6 +661,8 @@
         prev = app.undoStack.pop();
       }
     }
+    prev.seq = prevSeq + 1;
+    prev.controllerEpoch = prevEpoch + 1;
     app.game = prev;
     app.selectedCard = null;
     app.hintCard = null;
@@ -606,6 +672,7 @@
     }
     renderAll();
     showToast(t('undoAccepted'));
+    scheduleTurnAdvance();
   }
 
   function requestUndo() {
@@ -638,11 +705,21 @@
     if (!app.redoStack.length || app.spectating) return;
     clearTimers();
     app.showingCompleteTrick = false;
+    const prevSeq = app.game ? (app.game.seq || 0) : 0;
+    const prevEpoch = app.game ? (app.game.controllerEpoch || 0) : 0;
     app.undoStack.push(C.cloneState(app.game));
-    app.game = app.redoStack.pop();
+    const next = app.redoStack.pop();
+    next.seq = prevSeq + 1;
+    next.controllerEpoch = prevEpoch + 1;
+    app.game = next;
     app.selectedCard = null;
     app.hintCard = null;
+    if (app.mode === 'local' && isLocalHumanSeat(app.game.turn)) {
+      app.activeHumanSeat = app.game.turn;
+      app.curtainSeat = app.game.turn;
+    }
     renderAll();
+    scheduleTurnAdvance();
   }
 
   // ---- Encrypted P2P + Host-run 257-bit SRA Deal ----
@@ -677,6 +754,8 @@
         rules: app.rules,
         dealer: app.game.dealer,
         roundNo: app.game.roundNo,
+        seq: app.game.seq || 0,
+        controllerEpoch: app.game.controllerEpoch || 0,
         matchScores: app.game.matchScores,
         matchBags: app.game.matchBags,
         cryptoVerified: app.cryptoVerified
@@ -696,12 +775,20 @@
 
   function handleP2PMessage(msg, fromPeer) {
     if (!msg || typeof msg !== 'object') return;
-    if (msg.type === 'game_blind') {
-      applyActionBlindNil(msg.seat, msg.blindNil, true, fromPeer);
+    if (msg.type === 'epoch_sync') {
+      if (!app.isHost && app.game && Number.isInteger(msg.roundNo) && msg.roundNo === app.game.roundNo &&
+          Number.isInteger(msg.controllerEpoch) && msg.controllerEpoch > (app.game.controllerEpoch || 0)) {
+        app.game.controllerEpoch = msg.controllerEpoch;
+      }
+    } else if (msg.type === 'game_blind') {
+      if (!acceptRemoteMeta(msg)) return;
+      applyActionBlindNil(msg.seat, msg.blindNil, true, fromPeer, msg);
     } else if (msg.type === 'game_bid') {
-      applyActionBid(msg.seat, msg.bid, true, fromPeer);
+      if (!acceptRemoteMeta(msg)) return;
+      applyActionBid(msg.seat, msg.bid, true, fromPeer, msg);
     } else if (msg.type === 'game_play') {
-      applyActionPlay(msg.seat, msg.card, true, fromPeer);
+      if (!acceptRemoteMeta(msg)) return;
+      applyActionPlay(msg.seat, msg.card, true, fromPeer, msg);
     } else if (msg.type === 'seat_assign') {
       app.mySeat = msg.seat;
       app.spectating = msg.role === 'spectator';
@@ -717,6 +804,10 @@
         matchBags: msg.matchBags,
         syncState: msg.syncState
       });
+      if (app.game) {
+        if (Number.isInteger(msg.seq) && msg.seq > (app.game.seq || 0)) app.game.seq = msg.seq;
+        if (Number.isInteger(msg.controllerEpoch)) app.game.controllerEpoch = msg.controllerEpoch;
+      }
       showToast(t('roomJoined', { code: app.roomCode }));
     } else if (msg.type === 'private_hand' && !app.spectating) {
       if (app.game && msg.seat === app.mySeat && Array.isArray(msg.cards)) {
@@ -742,6 +833,10 @@
             matchScores: msg.matchScores,
             matchBags: msg.matchBags
           });
+          if (app.game) {
+            if (Number.isInteger(msg.seq) && msg.seq > (app.game.seq || 0)) app.game.seq = msg.seq;
+            if (Number.isInteger(msg.controllerEpoch)) app.game.controllerEpoch = msg.controllerEpoch;
+          }
         } else {
           app.game.rules = app.rules;
           app.game.dealer = msg.dealer;
@@ -766,7 +861,10 @@
       showToast(t('undoDeclined'));
     } else if (msg.type === 'handover_to_ai') {
       if (app.isHost && app.p2pPeers.has(fromPeer)) {
+        const oldTm = app.reconnectTimers.get(fromPeer);
+        if (oldTm) { clearTimeout(oldTm); app.reconnectTimers.delete(fromPeer); }
         app.p2pPeers.delete(fromPeer);
+        bumpControllerEpoch(true);
         showToast(t('peerLeftAi'));
         renderAll();
         scheduleTurnAdvance();
@@ -783,6 +881,7 @@
     app.roomCode = P2P.normalizeRoomCode(o.roomCode) || P2P.genRoomCode();
     app.mySeat = app.isHost ? 0 : (app.spectating ? -1 : 2);
     app.p2pPeers.clear();
+    app.seenRemoteReqIds.clear();
     app.spectatorCount = 0;
 
     app.transport = new P2P.PeerTransport({
@@ -803,18 +902,22 @@
       },
       onPeerJoin: (peerId, role) => {
         if (!app.isHost) return;
-        const baseAssign = {
+        const oldTm = app.reconnectTimers.get(peerId);
+        if (oldTm) { clearTimeout(oldTm); app.reconnectTimers.delete(peerId); }
+        const makeAssignPayload = extra => Object.assign({
           rules: app.rules,
           cryptoVerified: app.cryptoVerified,
           dealer: app.game ? app.game.dealer : 3,
           roundNo: app.game ? app.game.roundNo : 1,
+          seq: app.game ? (app.game.seq || 0) : 0,
+          controllerEpoch: app.game ? (app.game.controllerEpoch || 0) : 0,
           matchScores: app.game ? app.game.matchScores : [0, 0],
           matchBags: app.game ? app.game.matchBags : [0, 0],
           syncState: buildPublicSyncState()
-        };
+        }, extra);
         if (role === 'spectator') {
           app.spectatorCount += 1;
-          app.transport.sendTo(peerId, Object.assign({ type: 'seat_assign', role: 'spectator', seat: -1 }, baseAssign));
+          app.transport.sendTo(peerId, makeAssignPayload({ type: 'seat_assign', role: 'spectator', seat: -1 }));
         } else {
           const used = new Set([0, ...app.p2pPeers.values()]);
           const assign = [2, 1, 3].find(s => !used.has(s));
@@ -823,7 +926,8 @@
             return;
           }
           app.p2pPeers.set(peerId, assign);
-          app.transport.sendTo(peerId, Object.assign({ type: 'seat_assign', role: 'player', seat: assign }, baseAssign));
+          bumpControllerEpoch(true);
+          app.transport.sendTo(peerId, makeAssignPayload({ type: 'seat_assign', role: 'player', seat: assign }));
           if (app.game) {
             app.transport.sendTo(peerId, {
               type: 'private_hand', seat: assign, cards: app.game.initialHands[assign]
@@ -834,15 +938,20 @@
         renderAll();
       },
       onPeerLeave: (peerId, reason) => {
+        const oldTm = app.reconnectTimers.get(peerId);
+        if (oldTm) { clearTimeout(oldTm); app.reconnectTimers.delete(peerId); }
         if (reason === 'voluntary') {
           app.p2pPeers.delete(peerId);
+          bumpControllerEpoch(true);
           showToast(t('peerLeftAi'));
           renderAll();
           scheduleTurnAdvance();
         } else {
           showToast(t('peerDisconnected'));
           const tm = setTimeout(() => {
+            app.reconnectTimers.delete(peerId);
             app.p2pPeers.delete(peerId);
+            bumpControllerEpoch(true);
             renderAll();
             scheduleTurnAdvance();
           }, P2P.RECONNECT_WINDOW_MS);
@@ -865,6 +974,7 @@
       app.transport = null;
     }
     app.p2pPeers.clear();
+    app.seenRemoteReqIds.clear();
     app.spectatorCount = 0;
     app.roomCode = '';
     if (!silent) {
@@ -1905,7 +2015,12 @@
         app.aiLevels[Number(lSel.dataset.seatLv)] = Number(lSel.value) || 4;
       }
       app.assistPolicy = document.getElementById('assistPolicySelect').value;
-      if (nextMode !== 'p2p' && app.transport) closeP2P(true);
+      clearTimers();
+      if (nextMode !== 'p2p') {
+        if (app.transport) closeP2P(true);
+        app.spectating = false;
+        app.mySeat = 0;
+      }
       app.mode = nextMode;
       persist();
       document.getElementById('modeDialog').close();
@@ -1972,6 +2087,7 @@
         renderAll();
         document.getElementById('ioDialog').close();
         showToast(t('recordLoaded'));
+        scheduleTurnAdvance();
       } catch (err) {
         status.textContent = t('recordInvalid', { err: err.message });
       }

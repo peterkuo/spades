@@ -226,6 +226,9 @@
       initialMatchBags: (st.initialMatchBags || st.matchBags).slice(),
       lastRoundScore: st.lastRoundScore ? JSON.parse(JSON.stringify(st.lastRoundScore)) : null,
       matchWinner: st.matchWinner,
+      seq: Number.isInteger(st.seq) ? st.seq : 0,
+      controllerEpoch: Number.isInteger(st.controllerEpoch) ? st.controllerEpoch : 0,
+      processedReqIds: Array.isArray(st.processedReqIds) ? st.processedReqIds.slice() : [],
       syntheticTricks: st.syntheticTricks || 0,
       syntheticWon: st.syntheticWon ? st.syntheticWon.slice() : null,
       syntheticLead: st.syntheticLead != null ? st.syntheticLead : null,
@@ -280,7 +283,14 @@
       initialMatchScores: initScores.slice(),
       initialMatchBags: initBags.slice(),
       lastRoundScore: null,
-      matchWinner: null
+      matchWinner: null,
+      seq: 0,
+      controllerEpoch: 0,
+      processedReqIds: [],
+      syntheticTricks: 0,
+      syntheticWon: null,
+      syntheticLead: null,
+      syntheticBroken: false
     };
   }
 
@@ -403,6 +413,7 @@
     }
 
     // Advance clockwise to next undecided seat
+    state.seq = (state.seq || 0) + 1;
     let next = nextSeat(seat);
     for (let i = 0; i < 4; i++) {
       if (!state.blindNilDecided[next]) {
@@ -437,6 +448,7 @@
 
     state.bids[seat] = bid;
     state.bidHistory.push({ seat, bid, blindNil: false });
+    state.seq = (state.seq || 0) + 1;
 
     let next = nextSeat(seat);
     for (let i = 0; i < 4; i++) {
@@ -507,6 +519,7 @@
     } else {
       state.turn = nextSeat(seat);
     }
+    state.seq = (state.seq || 0) + 1;
     return state;
   }
 
@@ -533,15 +546,58 @@
     for (const p of state.currentTrick) {
       if (p.card === cardId) throw new Error('Card already played in trick: ' + cardId);
     }
-    if (viewerSeat >= 0 && viewerSeat <= 3 && seat !== viewerSeat && state.hands[viewerSeat].includes(cardId)) {
+    if (Number.isInteger(viewerSeat) && viewerSeat >= 0 && viewerSeat <= 3 && seat !== viewerSeat && state.hands[viewerSeat].includes(cardId)) {
       throw new Error('Remote card conflicts with viewer hand: ' + cardId);
     }
     return commitPlayToTrick(state, seat, cardId);
   }
 
+  const MAX_PROCESSED_REQ_IDS = 256;
+  const SECRET_KEYS = new Set([
+    'hands', 'initialHands', 'holeCards', 'seed', 'deck', 'wall', 'stock',
+    'uraInd', 'rinshan', 'swapSelected', 'undoStack', 'redoStack',
+    'processedReqIds', 'proof', 'eval', 'seenCards'
+  ]);
+
+  // Unified guarded action dispatcher (checks reqId / controllerEpoch / seq BEFORE terminal phase).
+  function applyAction(state, action) {
+    if (!state || !action || typeof action !== 'object') return state;
+    const reqId = (typeof action.reqId === 'string' && action.reqId.length > 0) ? action.reqId : null;
+    if (reqId && Array.isArray(state.processedReqIds) && state.processedReqIds.includes(reqId)) {
+      return state;
+    }
+    if (Number.isInteger(action.controllerEpoch) && action.controllerEpoch < (state.controllerEpoch || 0)) {
+      return state;
+    }
+    if (Number.isInteger(action.seq) && action.seq < (state.seq || 0)) {
+      return state;
+    }
+    if (state.phase === 'round_end' || state.phase === 'match_end') {
+      return state;
+    }
+    const seat = action.seat;
+    if (!Number.isInteger(seat) || seat < 0 || seat > 3) {
+      throw new Error('Invalid seat: ' + seat);
+    }
+    const next = cloneState(state);
+    if (action.type === 'blind_nil') submitBlindNil(next, seat, action.blindNil);
+    else if (action.type === 'bid') submitBid(next, seat, action.bid);
+    else if (action.type === 'play') playCard(next, seat, action.card);
+    else if (action.type === 'play_remote') playRemoteCard(next, seat, action.card, action.viewerSeat);
+    else throw new Error('Unknown action type: ' + action.type);
+    if (reqId) {
+      next.processedReqIds.push(reqId);
+      if (next.processedReqIds.length > MAX_PROCESSED_REQ_IDS) {
+        next.processedReqIds.splice(0, next.processedReqIds.length - MAX_PROCESSED_REQ_IDS);
+      }
+    }
+    return next;
+  }
+
   // Strictly isolated visible state — NEVER exposes opponents' hidden cards or partner's hidden cards!
   function createVisibleState(state, viewerSeat) {
-    const canSeeHand = viewerSeat >= 0 && viewerSeat <= 3 &&
+    const validViewer = Number.isInteger(viewerSeat) && viewerSeat >= 0 && viewerSeat <= 3;
+    const canSeeHand = validViewer &&
       !(state.phase === 'blind_decision' && !state.blindNilDecided[viewerSeat]);
     const hand = canSeeHand ? state.hands[viewerSeat].slice() : [];
     const legal = (canSeeHand && state.phase === 'playing' && state.turn === viewerSeat)
@@ -564,7 +620,7 @@
       leadSeat: state.leadSeat,
       trickNo: state.trickNo,
       spadesBroken: Boolean(state.spadesBroken),
-      isBlindHidden: viewerSeat >= 0 && viewerSeat <= 3 && state.phase === 'blind_decision' && !state.blindNilDecided[viewerSeat],
+      isBlindHidden: validViewer && state.phase === 'blind_decision' && !state.blindNilDecided[viewerSeat],
       blindNilDecided: state.blindNilDecided.slice(),
       isBlindNil: state.isBlindNil.slice(),
       bids: state.bids.slice(),
@@ -587,6 +643,19 @@
       lastRoundScore: state.lastRoundScore ? JSON.parse(JSON.stringify(state.lastRoundScore)) : null,
       matchWinner: state.matchWinner
     };
+  }
+
+  // Network/UI payload sanitizer: builds isolated view and strips secret keys unconditionally.
+  function sanitizeStateForPlayer(state, playerId) {
+    const vs = createVisibleState(state, playerId);
+    const out = Object.assign({}, vs, {
+      seq: Number.isInteger(state.seq) ? state.seq : 0,
+      controllerEpoch: Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0
+    });
+    for (const k of Object.keys(out)) {
+      if (SECRET_KEYS.has(k)) delete out[k];
+    }
+    return out;
   }
 
   function verifyConservation(state) {
@@ -659,16 +728,19 @@
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i];
       if (line.startsWith('RULES:')) rules = decodeRules(line.slice(6).trim());
-      else if (line.startsWith('DEALER:')) dealer = Number(line.slice(7).trim());
+      else if (line.startsWith('DEALER:')) {
+        const raw = line.slice(7).trim();
+        dealer = raw === '' ? NaN : Number(raw);
+      }
       else if (line.startsWith('ROUND:')) roundNo = Math.max(1, Number(line.slice(6).trim()) || 1);
       else if (line.startsWith('MIDGAME:')) {
         const parts = line.slice(8).trim().split(/\s+/);
-        const synCount = Number(parts[0]);
-        const synWon = (parts[1] || '0,0,0,0').split(',').map(Number);
-        const synLead = Number(parts[2]);
+        const synCount = parts[0] ? Number(parts[0]) : NaN;
+        const synWon = (parts[1] || '0,0,0,0').split(',').map(x => (x === '' ? NaN : Number(x)));
+        const synLead = (parts[2] != null && parts[2] !== '') ? Number(parts[2]) : NaN;
         const synBroken = parts[3] === '1';
         if (Number.isInteger(synCount) && synCount > 0 && synWon.length === 4 && synWon.every(Number.isInteger)) {
-          midgameMeta = { count: synCount, won: synWon, lead: Number.isInteger(synLead) ? synLead : 0, broken: synBroken };
+          midgameMeta = { count: synCount, won: synWon, lead: (Number.isInteger(synLead) && synLead >= 0 && synLead <= 3) ? synLead : 0, broken: synBroken };
         }
       }
       else if (line.startsWith('SCORES:')) {
@@ -865,6 +937,9 @@
       initialMatchBags: spec.matchBags ? spec.matchBags.slice() : [0, 0],
       lastRoundScore: null,
       matchWinner: null,
+      seq: 0,
+      controllerEpoch: 0,
+      processedReqIds: [],
       syntheticTricks: trickCount,
       syntheticWon: spec.tricksWon.slice(),
       syntheticLead: cur.length ? cur[0].seat : (spec.turn != null ? spec.turn : 0),
@@ -1104,7 +1179,9 @@
     submitBid,
     playCard,
     playRemoteCard,
+    applyAction,
     createVisibleState,
+    sanitizeStateForPlayer,
     verifyConservation,
     exportRecord,
     importRecord,
