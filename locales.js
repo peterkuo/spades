@@ -158,7 +158,17 @@ const _baseEn = {
   "assistOff": "Off",
   "assistAll": "All players",
   "assistSeat0": "South only",
-  "p2pCryptoNote": "Encrypted P2P channel with host-run 257-bit SRA deal and transparent host AI seats. Spectators only receive public table events.",
+  "p2pCryptoNote": "Mental Poker (SRA) 13-card deal with post-round key verification. AI seats run transparently on the host device; spectators only receive public table events.",
+  "p2pLobbyTitle": "Online Lobby",
+  "langLabel": "Language",
+  "shellTheme": "Background & panel eye-care tint",
+  "shellWarm": "Warm Cream",
+  "shellParchment": "Soft Parchment",
+  "shellMoss": "Forest Mist",
+  "shellStone": "Stone Gray",
+  "shellPineDark": "Pine Ink",
+  "shellWalnut": "Walnut Dark",
+  "shellCustom": "Custom color",
   "createRoom": "Create Room",
   "joinRoom": "Join",
   "spectate": "Spectate",
@@ -412,7 +422,7 @@ const _overrides = {
     "assistOff": "關閉",
     "assistAll": "全員開放",
     "assistSeat0": "僅南家",
-    "p2pCryptoNote": "點對點加密通道＋房主端 257-bit SRA 加密發牌；線上 AI 座位由房主瀏覽器透明代算，觀戰席不接收暗牌。",
+    "p2pCryptoNote": "採 Mental Poker（SRA）加密發牌並附局後驗牌；AI 座位由房主端透明代算，觀戰席不接收暗牌。",
     "createRoom": "建立房間",
     "joinRoom": "加入",
     "spectate": "觀戰",
@@ -506,7 +516,27 @@ const _overrides = {
     "pz9Hint": "牢記 大鬼 > 小鬼 > ♦2 > ♠2 > ♠A，用 JB 壓過 ♦2！",
     "pz10Title": "10. 兩墩精確殘局",
     "pz10Desc": "剩最後 2 墩，差 1 墩且須防爆袋。",
-    "pz10Hint": "領出 ♠A 穩健鎖定隊伍合約。"
+    "pz10Hint": "領出 ♠A 穩健鎖定隊伍合約。",
+    "p2pLobbyTitle": "Online Lobby",
+    "shellTheme": "Background & panel eye-care tint",
+    "shellWarm": "Warm Cream",
+    "shellParchment": "Soft Parchment",
+    "shellMoss": "Forest Mist",
+    "shellStone": "Stone Gray",
+    "shellPineDark": "Pine Ink",
+    "shellWalnut": "Walnut Dark",
+    "shellCustom": "Custom color",
+    "langLabel": "Language",
+    "p2pLobbyTitle": "連線大廳",
+    "shellTheme": "背景與功能區護眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮紙",
+    "shellMoss": "森霧淺綠",
+    "shellStone": "霧石淺灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自訂色票",
+    "langLabel": "語言"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -577,7 +607,17 @@ const _overrides = {
     "moveRecord": "出牌记录", "recordIO": "存／读牌谱", "puzzles": "残局题库",
     "evalTitle": "◎ 即时评估", "evalOff": "关闭", "evalOn": "开启中",
     "accept": "接受", "decline": "拒绝", "cancel": "取消", "applyStart": "应用并开局",
-    "copy": "复制", "copyLink": "复制链接", "copyRecord": "复制牌谱", "copied": "已复制！"
+    "copy": "复制", "copyLink": "复制链接", "copyRecord": "复制牌谱", "copied": "已复制！",
+    "p2pLobbyTitle": "联机大厅",
+    "shellTheme": "背景与功能区护眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮纸",
+    "shellMoss": "森雾浅绿",
+    "shellStone": "雾石浅灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自定义色板",
+    "langLabel": "语言"
   },
   "ja": {
     "name": "日本語", "appTitle": "スペード", "modeSolo": "AI 対戦", "modeLocal": "交代プレイ", "modeP2P": "オンライン P2P",
@@ -589,7 +629,17 @@ const _overrides = {
     "moreApps": "TaiOne の他のアプリを見る ↗", "language": "言語", "auto": "自動", "help": "ヘルプ", "close": "閉じる",
     "teamNSBase": "南北", "teamEWBase": "東西", "teamOppTag": "相手", "teamOppFmt": "{team}（{opp}）",
     "seat0": "南", "seat1": "西", "seat2": "北", "seat3": "東", "seatSelf": "{seat}（あなた）",
-    "share": "共有", "download": "オフライン HTML を保存", "moveRecord": "打牌記録", "puzzles": "詰み問題", "accept": "承認", "decline": "拒否"
+    "share": "共有", "download": "オフライン HTML を保存", "moveRecord": "打牌記録", "puzzles": "詰み問題", "accept": "承認", "decline": "拒否",
+    "p2pLobbyTitle": "オンラインロビー",
+    "shellTheme": "背景・パネルの目に優しい配色",
+    "shellWarm": "ウォームクリーム",
+    "shellParchment": "ソフトパーチメント",
+    "shellMoss": "フォレストミスト",
+    "shellStone": "ストーングレー",
+    "shellPineDark": "パインインク",
+    "shellWalnut": "ウォールナット暗木",
+    "shellCustom": "カスタム色",
+    "langLabel": "言語"
   },
   "ko": {
     "name": "한국어", "appTitle": "스페이드", "modeSolo": "AI 대전", "modeLocal": "패스 앤 플레이", "modeP2P": "온라인 P2P",
@@ -601,7 +651,17 @@ const _overrides = {
     "moreApps": "TaiOne의 다른 앱 보기 ↗", "language": "언어", "auto": "자동", "help": "도움말", "close": "닫기",
     "teamNSBase": "남북", "teamEWBase": "동서", "teamOppTag": "상대",
     "seat0": "남", "seat1": "서", "seat2": "북", "seat3": "동", "seatSelf": "{seat} (나)",
-    "share": "공유", "download": "오프라인 HTML 저장", "moveRecord": "기록", "puzzles": "퍼즐", "accept": "수락", "decline": "거절"
+    "share": "공유", "download": "오프라인 HTML 저장", "moveRecord": "기록", "puzzles": "퍼즐", "accept": "수락", "decline": "거절",
+    "p2pLobbyTitle": "온라인 로비",
+    "shellTheme": "배경 및 패널 눈 보호 색상",
+    "shellWarm": "웜 크림",
+    "shellParchment": "소프트 양피지",
+    "shellMoss": "포레스트 미스트",
+    "shellStone": "스톤 그레이",
+    "shellPineDark": "파인 잉크",
+    "shellWalnut": "월넛 다크",
+    "shellCustom": "사용자 지정 색상",
+    "langLabel": "언어"
   },
   "es": {
     "name": "Español", "appTitle": "Picas", "modeSolo": "Solo vs IA", "modeLocal": "Turnos locales", "modeP2P": "P2P en línea",
@@ -613,7 +673,17 @@ const _overrides = {
     "moreApps": "Explorar otras apps de TaiOne ↗", "language": "Idioma", "auto": "Automático", "help": "Ayuda", "close": "Cerrar",
     "teamNSBase": "NS", "teamEWBase": "EO", "teamOppTag": "Rival",
     "seat0": "Sur", "seat1": "Oeste", "seat2": "Norte", "seat3": "Este", "seatSelf": "{seat} (Tú)",
-    "share": "Compartir", "download": "Descargar HTML sin conexión"
+    "share": "Compartir", "download": "Descargar HTML sin conexión",
+    "p2pLobbyTitle": "Sala en línea",
+    "shellTheme": "Tono suave para fondo y paneles",
+    "shellWarm": "Crema cálido",
+    "shellParchment": "Pergamino suave",
+    "shellMoss": "Niebla bosque",
+    "shellStone": "Gris piedra",
+    "shellPineDark": "Tinta pino",
+    "shellWalnut": "Nogal oscuro",
+    "shellCustom": "Color personalizado",
+    "langLabel": "Idioma"
   },
   "pt": {
     "name": "Português", "appTitle": "Espadas", "modeSolo": "Solo vs IA", "modeLocal": "Passar e Jogar", "modeP2P": "P2P Online",
@@ -625,7 +695,17 @@ const _overrides = {
     "moreApps": "Ver outros apps de TaiOne ↗", "language": "Idioma", "auto": "Automático", "help": "Ajuda", "close": "Fechar",
     "teamNSBase": "NS", "teamEWBase": "LO", "teamOppTag": "Adv.",
     "seat0": "Sul", "seat1": "Oeste", "seat2": "Norte", "seat3": "Leste", "seatSelf": "{seat} (Você)",
-    "share": "Compartilhar", "download": "Baixar HTML off-line"
+    "share": "Compartilhar", "download": "Baixar HTML off-line",
+    "p2pLobbyTitle": "Lobby Online",
+    "shellTheme": "Tom confortável de fundo e painéis",
+    "shellWarm": "Creme quente",
+    "shellParchment": "Pergaminho suave",
+    "shellMoss": "Névoa floresta",
+    "shellStone": "Cinza pedra",
+    "shellPineDark": "Tinta pinho",
+    "shellWalnut": "Nogueira escura",
+    "shellCustom": "Cor personalizada",
+    "langLabel": "Idioma"
   },
   "fr": {
     "name": "Français", "appTitle": "Atout Pique", "modeSolo": "Solo vs IA", "modeLocal": "Passer et jouer", "modeP2P": "P2P en ligne",
@@ -637,7 +717,17 @@ const _overrides = {
     "moreApps": "Autres applications par TaiOne ↗", "language": "Langue", "auto": "Automatique", "help": "Aide", "close": "Fermer",
     "teamNSBase": "NS", "teamEWBase": "EO", "teamOppTag": "Adv.",
     "seat0": "Sud", "seat1": "Ouest", "seat2": "Nord", "seat3": "Est", "seatSelf": "{seat} (Vous)",
-    "share": "Partager", "download": "Télécharger HTML hors ligne"
+    "share": "Partager", "download": "Télécharger HTML hors ligne",
+    "p2pLobbyTitle": "Salon en ligne",
+    "shellTheme": "Teinte reposante (fond et panneaux)",
+    "shellWarm": "Crème chaude",
+    "shellParchment": "Parchemin doux",
+    "shellMoss": "Brume forêt",
+    "shellStone": "Gris pierre",
+    "shellPineDark": "Encre pin",
+    "shellWalnut": "Noyer sombre",
+    "shellCustom": "Couleur personnalisée",
+    "langLabel": "Langue"
   },
   "de": {
     "name": "Deutsch", "appTitle": "Pik-Stich", "modeSolo": "Solo vs KI", "modeLocal": "Weitergeben", "modeP2P": "Online P2P",
@@ -649,7 +739,17 @@ const _overrides = {
     "moreApps": "Weitere Apps von TaiOne ↗", "language": "Sprache", "auto": "Automatisch", "help": "Hilfe", "close": "Schließen",
     "teamNSBase": "NS", "teamEWBase": "OW", "teamOppTag": "Gegner",
     "seat0": "Süd", "seat1": "West", "seat2": "Nord", "seat3": "Ost", "seatSelf": "{seat} (Du)",
-    "share": "Teilen", "download": "Offline-HTML speichern"
+    "share": "Teilen", "download": "Offline-HTML speichern",
+    "p2pLobbyTitle": "Online-Lobby",
+    "shellTheme": "Augenschonender Hintergrundton",
+    "shellWarm": "Warmes Creme",
+    "shellParchment": "Sanftes Pergament",
+    "shellMoss": "Waldnebel",
+    "shellStone": "Steingrau",
+    "shellPineDark": "Kieferntinte",
+    "shellWalnut": "Walnuss Dunkel",
+    "shellCustom": "Eigene Farbe",
+    "langLabel": "Sprache"
   },
   "it": {
     "name": "Italiano", "appTitle": "Picche", "modeSolo": "Solo vs IA", "modeLocal": "Passa e gioca", "modeP2P": "P2P Online",
@@ -661,7 +761,17 @@ const _overrides = {
     "moreApps": "Altre app di TaiOne ↗", "language": "Lingua", "auto": "Automatico", "help": "Aiuto", "close": "Chiudi",
     "teamNSBase": "NS", "teamEWBase": "EO", "teamOppTag": "Avv.",
     "seat0": "Sud", "seat1": "Ovest", "seat2": "Nord", "seat3": "Est", "seatSelf": "{seat} (Tu)",
-    "share": "Condividi", "download": "Scarica HTML offline"
+    "share": "Condividi", "download": "Scarica HTML offline",
+    "p2pLobbyTitle": "Lobby online",
+    "shellTheme": "Tinta riposante sfondo e pannelli",
+    "shellWarm": "Crema caldo",
+    "shellParchment": "Pergamena morbida",
+    "shellMoss": "Nebbia bosco",
+    "shellStone": "Grigio pietra",
+    "shellPineDark": "Inchiostro pino",
+    "shellWalnut": "Noce scuro",
+    "shellCustom": "Colore personalizzato",
+    "langLabel": "Lingua"
   },
   "ru": {
     "name": "Русский", "appTitle": "Пики", "modeSolo": "Против ИИ", "modeLocal": "На одном устройстве", "modeP2P": "Онлайн P2P",
@@ -673,7 +783,17 @@ const _overrides = {
     "moreApps": "Другие приложения TaiOne ↗", "language": "Язык", "auto": "Авто", "help": "Справка", "close": "Закрыть",
     "teamNSBase": "СЮ", "teamEWBase": "ВЗ", "teamOppTag": "Соп.",
     "seat0": "Юг", "seat1": "Запад", "seat2": "Север", "seat3": "Восток", "seatSelf": "{seat} (Вы)",
-    "share": "Поделиться", "download": "Скачать офлайн HTML"
+    "share": "Поделиться", "download": "Скачать офлайн HTML",
+    "p2pLobbyTitle": "Онлайн-лобби",
+    "shellTheme": "Комфортный оттенок фона и панелей",
+    "shellWarm": "Тёплый крем",
+    "shellParchment": "Мягкий пергамент",
+    "shellMoss": "Лесной туман",
+    "shellStone": "Каменный серый",
+    "shellPineDark": "Хвойная тьма",
+    "shellWalnut": "Тёмный орех",
+    "shellCustom": "Свой цвет",
+    "langLabel": "Язык"
   },
   "tr": {
     "name": "Türkçe", "appTitle": "Maça Ası", "modeSolo": "Yapay Zeka", "modeLocal": "Sırayla Oyna", "modeP2P": "Çevrimiçi P2P",
@@ -685,7 +805,17 @@ const _overrides = {
     "moreApps": "TaiOne diğer uygulamalar ↗", "language": "Dil", "auto": "Otomatik", "help": "Yardım", "close": "Kapat",
     "teamNSBase": "KG", "teamEWBase": "DB", "teamOppTag": "Rakip",
     "seat0": "Güney", "seat1": "Batı", "seat2": "Kuzey", "seat3": "Doğu", "seatSelf": "{seat} (Sen)",
-    "share": "Paylaş", "download": "Çevrimdışı HTML indir"
+    "share": "Paylaş", "download": "Çevrimdışı HTML indir",
+    "p2pLobbyTitle": "Çevrimiçi Lobi",
+    "shellTheme": "Göz yormayan arka plan ve panel tonu",
+    "shellWarm": "Sıcak Krem",
+    "shellParchment": "Yumuşak Parşömen",
+    "shellMoss": "Orman Sisi",
+    "shellStone": "Taş Grisi",
+    "shellPineDark": "Çam Mürekkebi",
+    "shellWalnut": "Koyu Ceviz",
+    "shellCustom": "Özel renk",
+    "langLabel": "Dil"
   },
   "ar": {
     "name": "العربية", "appTitle": "البستوني", "modeSolo": "ضد الذكاء", "modeLocal": "تمرير الجهاز", "modeP2P": "لعب P2P",
@@ -697,7 +827,17 @@ const _overrides = {
     "moreApps": "تطبيقات أخرى من TaiOne ↗", "language": "اللغة", "auto": "تلقائي", "help": "مساعدة", "close": "إغلاق",
     "teamNSBase": "ش/ج", "teamEWBase": "شر/غ", "teamOppTag": "خصم",
     "seat0": "جنوب", "seat1": "غرب", "seat2": "شمال", "seat3": "شرق", "seatSelf": "{seat} (أنت)",
-    "share": "مشاركة", "download": "تنزيل HTML دون اتصال"
+    "share": "مشاركة", "download": "تنزيل HTML دون اتصال",
+    "p2pLobbyTitle": "غرفة اللعب عبر الإنترنت",
+    "shellTheme": "لون مريح للعين للخلفية واللوحات",
+    "shellWarm": "كريمي دافئ",
+    "shellParchment": "رقّ ناعم",
+    "shellMoss": "ضباب الغابة",
+    "shellStone": "رمادي حجري",
+    "shellPineDark": "حبر الصنوبر",
+    "shellWalnut": "جوز داكن",
+    "shellCustom": "لون مخصص",
+    "langLabel": "اللغة"
   },
   "hi": {
     "name": "हिन्दी", "appTitle": "स्पेड्स", "modeSolo": "बनाम AI", "modeLocal": "पास एंड प्ले", "modeP2P": "ऑनलाइन P2P",
@@ -709,7 +849,17 @@ const _overrides = {
     "moreApps": "TaiOne के अन्य ऐप ↗", "language": "भाषा", "auto": "स्वचालित", "help": "मदद", "close": "बंद करें",
     "teamNSBase": "उ-द", "teamEWBase": "पू-प", "teamOppTag": "विपक्षी",
     "seat0": "दक्षिण", "seat1": "पश्चिम", "seat2": "उत्तर", "seat3": "पूर्व", "seatSelf": "{seat} (आप)",
-    "share": "साझा करें", "download": "ऑफ़लाइन HTML डाउनलोड"
+    "share": "साझा करें", "download": "ऑफ़लाइन HTML डाउनलोड",
+    "p2pLobbyTitle": "ऑनलाइन लॉबी",
+    "shellTheme": "आँखों के लिए आरामदेह पृष्ठभूमि रंग",
+    "shellWarm": "वॉर्म क्रीम",
+    "shellParchment": "सॉफ़्ट पार्चमेंट",
+    "shellMoss": "फ़ॉरेस्ट मिस्ट",
+    "shellStone": "स्टोन ग्रे",
+    "shellPineDark": "पाइन इंक",
+    "shellWalnut": "डार्क वॉलनट",
+    "shellCustom": "कस्टम रंग",
+    "langLabel": "भाषा"
   },
   "bn": {
     "name": "বাংলা", "appTitle": "স্পেডস", "modeSolo": "বনাম AI", "modeLocal": "পাস ও প্লে", "modeP2P": "অনলাইন P2P",
@@ -721,7 +871,17 @@ const _overrides = {
     "moreApps": "TaiOne-এর অন্য অ্যাপ ↗", "language": "ভাষা", "auto": "স্বয়ংক্রিয়", "help": "সাহায্য", "close": "বন্ধ",
     "teamNSBase": "উ-দ", "teamEWBase": "পূ-প", "teamOppTag": "প্রতিপক্ষ",
     "seat0": "দক্ষিণ", "seat1": "পশ্চিম", "seat2": "উত্তর", "seat3": "পূর্ব", "seatSelf": "{seat} (আপনি)",
-    "share": "শেয়ার", "download": "অফলাইন HTML ডাউনলোড"
+    "share": "শেয়ার", "download": "অফলাইন HTML ডাউনলোড",
+    "p2pLobbyTitle": "অনলাইন লবি",
+    "shellTheme": "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং",
+    "shellWarm": "ওয়ার্ম ক্রিম",
+    "shellParchment": "সফট পার্চমেন্ট",
+    "shellMoss": "ফরেস্ট মিস্ট",
+    "shellStone": "স্টোন গ্রে",
+    "shellPineDark": "পাইন ইঙ্ক",
+    "shellWalnut": "ডার্ক ওয়ালনাট",
+    "shellCustom": "কাস্টম রং",
+    "langLabel": "ভাষা"
   },
   "id": {
     "name": "Bahasa Indonesia", "appTitle": "Kartu Sekop", "modeSolo": "Solo vs AI", "modeLocal": "Bergantian", "modeP2P": "P2P Daring",
@@ -733,7 +893,17 @@ const _overrides = {
     "moreApps": "Aplikasi lain dari TaiOne ↗", "language": "Bahasa", "auto": "Otomatis", "help": "Bantuan", "close": "Tutup",
     "teamNSBase": "US", "teamEWBase": "TB", "teamOppTag": "Lawan",
     "seat0": "Selatan", "seat1": "Barat", "seat2": "Utara", "seat3": "Timur", "seatSelf": "{seat} (Anda)",
-    "share": "Bagikan", "download": "Unduh HTML luring"
+    "share": "Bagikan", "download": "Unduh HTML luring",
+    "p2pLobbyTitle": "Lobi Online",
+    "shellTheme": "Warna latar & panel ramah mata",
+    "shellWarm": "Krem Hangat",
+    "shellParchment": "Perkamen Lembut",
+    "shellMoss": "Kabut Hutan",
+    "shellStone": "Abu Batu",
+    "shellPineDark": "Tinta Pinus",
+    "shellWalnut": "Kenari Gelap",
+    "shellCustom": "Warna kustom",
+    "langLabel": "Bahasa"
   },
   "vi": {
     "name": "Tiếng Việt", "appTitle": "Bích (Spades)", "modeSolo": "Đấu AI", "modeLocal": "Chuyền máy", "modeP2P": "P2P trực tuyến",
@@ -745,7 +915,17 @@ const _overrides = {
     "moreApps": "Ứng dụng khác của TaiOne ↗", "language": "Ngôn ngữ", "auto": "Tự động", "help": "Trợ giúp", "close": "Đóng",
     "teamNSBase": "BN", "teamEWBase": "ĐT", "teamOppTag": "Đối thủ",
     "seat0": "Nam", "seat1": "Tây", "seat2": "Bắc", "seat3": "Đông", "seatSelf": "{seat} (Bạn)",
-    "share": "Chia sẻ", "download": "Tải HTML ngoại tuyến"
+    "share": "Chia sẻ", "download": "Tải HTML ngoại tuyến",
+    "p2pLobbyTitle": "Sảnh trực tuyến",
+    "shellTheme": "Tông màu dịu mắt nền & bảng điều khiển",
+    "shellWarm": "Kem ấm",
+    "shellParchment": "Giấy da dịu",
+    "shellMoss": "Sương rừng",
+    "shellStone": "Xám đá",
+    "shellPineDark": "Mực thông",
+    "shellWalnut": "Óc chó tối",
+    "shellCustom": "Màu tùy chỉnh",
+    "langLabel": "Ngôn ngữ"
   },
   "th": {
     "name": "ไทย", "appTitle": "สเปดส์", "modeSolo": "เล่นกับ AI", "modeLocal": "สลับกันเล่น", "modeP2P": "ออนไลน์ P2P",
@@ -757,7 +937,17 @@ const _overrides = {
     "moreApps": "แอปอื่นจาก TaiOne ↗", "language": "ภาษา", "auto": "อัตโนมัติ", "help": "ช่วยเหลือ", "close": "ปิด",
     "teamNSBase": "น-ต", "teamEWBase": "อ-ต", "teamOppTag": "คู่แข่ง",
     "seat0": "ใต้", "seat1": "ตก", "seat2": "เหนือ", "seat3": "ออก", "seatSelf": "{seat} (คุณ)",
-    "share": "แชร์", "download": "ดาวน์โหลด HTML ออฟไลน์"
+    "share": "แชร์", "download": "ดาวน์โหลด HTML ออฟไลน์",
+    "p2pLobbyTitle": "ล็อบบี้ออนไลน์",
+    "shellTheme": "โทนสีพื้นหลังและแผงถนอมสายตา",
+    "shellWarm": "ครีมอุ่น",
+    "shellParchment": "กระดาษไขนุ่ม",
+    "shellMoss": "หมอกป่า",
+    "shellStone": "เทาหิน",
+    "shellPineDark": "หมึกสน",
+    "shellWalnut": "วอลนัตเข้ม",
+    "shellCustom": "สีกำหนดเอง",
+    "langLabel": "ภาษา"
   }
 };
 

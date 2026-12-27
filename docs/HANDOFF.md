@@ -59,6 +59,11 @@ node tools/test-e2e-edge.mjs
   2. **手機端工具列解放與觸控防呆**：將 `.side-toolbar`（悔棋／前進／評估／新局／模式）搬離手機會隱藏的 `.pane-side`，於牌桌頂端常駐單手可達；刪除手牌列冗餘 `Clear` 鍵；手機 `.bid-btn` 高度升至 `44px`、隱藏左右家難辨迷你牌背；`#newRoundBtn`（進行中）與 `#resetScoreBtn` 補上兩段式防誤觸確認。
   3. **JJDD 殘局牌譜往返＋80/20 減肥＋同副牌種子**：修復 `makeMidgamePuzzle` 的 `blindDecisions` 與 `MIDGAME:` 標記，10 道殘局（含 `p9-jjdd-boss`）全數支援 `SPADES-RECORD v1` 匯出與還原；頂列 `#language` 收進 `？` 對話框、移除 `#modeDialog` 重複外觀設定；一般對局分享連結加入 `?seed=` 支援同副牌挑戰；清理 `spades-ai.js` 重複 `exactSolve` 死碼並對齊 `◎ Eval` 與 `Hint` 權重。
   4. **自動化驗證全數通過**：`verify.mjs` 17/17 PASS、`test-properties.mjs`（含 10/10 殘局牌譜往返）PASS、`test-crypto-p2p.mjs` PASS、`test-e2e-edge.mjs`（含雙分頁 P2P 實打完整第 1 墩同步與手機工具列可見性）PASS、`stability-lint` 0 error / 0 warn、`stability-smoke` 5/5 gates、`offline.html` 已重建同步至 `v002`。
+- **v004 Wave 2 撲克家族對齊（2026-12-27）**：
+  1. **`R163` 綠絨桌校準護眼主題**：於「？」外觀偏好新增 6 組校準色票＋自訂 `<input type="color">`（自動亮度對比 ≥ 7:1），持久化至 `spades:v1:state`、18 語系完整；深色模式全面 token 化（記牌矩陣、`trump-row`、`trump-cell`、`joker-cell`、斷門標籤與狀態膠囊皆自動適配，牌桌撲克牌面維持獨立高對比白卡面）。
+  2. **`P2P 連線` 入口收斂至 `☰ 模式`「連線大廳」**：單機首屏維持純淨無連線按鈕，`#p2pLobbyBox` 補上「連線大廳」標題並保留完整 SRA 加密發牌與觀戰過濾。
+  3. **桌機可拖拉側欄 ＋ R105/R115/R154/R161 對齊**：`>= 960px` 新增 `#sideResizer`（`col-resize`、雙擊還原、記憶、夾限 `300px`～`min(50vw, 640px)`）與 `#paneSide` `container-type: inline-size` 縮放記牌器／計分板；補上 R105 `@media screen { [hidden] }`、R115 `.room-input`、R154 `#appToast` 預設隱藏＋頂部安全區、R161 `t()` 空字串 fallback（`#language` 已在 `?` 內）。
+  4. **驗收全過**：`offline.mjs` 重建、`verify.mjs`（17/17）、`stability-lint`（0 error / 0 warn）、`stability-smoke`（8/8）、`differential` / `properties` / `crypto-p2p` / `state-test`（1000 games）、`test-e2e-edge.mjs`（errors=0）。
 - **2026-12-27 `POKER-GAME-SPEC.md` 版面與互動規範對齊（維持 `v002`）**：
   1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：採 CSS Grid + `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方，左側牌桌從頂（`10px`）到底（`792px`）滿屏並放大牌面（`1280×800` 下手牌 `84×120px`、中央墩牌 `74×104px`、`0px` 溢位）；`de` / `ar` RTL 桌機 `0px` 溢位，手機 `390×844` 維持精簡頂列＋常駐工具列＋4 分頁 `0px` 溢位。
   2. **18 語系一致標示玩家方位**：補齊 `seat0..3`、`seatSelf`、`teamNSBase`/`teamEWBase`/`teamOppTag`、`teamSelfFmt`/`teamOppFmt`；牌桌座位、計分板、記牌斷門／進度、對局紀錄與結算明細統一標示如「南家（你）」/`South (You)`（`index.html` 預設字樣同步更新，`.void-matrix` 改 2×2 防截字）。

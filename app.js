@@ -66,6 +66,9 @@
     globalAiLevel: Math.max(1, Math.min(6, Number(saved.globalAiLevel) || 4)),
     assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'all',
     felt: ['pine', 'linen', 'navy', 'dark'].includes(saved.felt) ? saved.felt : 'pine',
+    shellTheme: typeof saved.shellTheme === 'string' ? saved.shellTheme : 'warm',
+    shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
+    sideWidth: Number(saved.sideWidth) || 336,
     fourColor: Boolean(saved.fourColor),
     sortMode: saved.sortMode === 'rank' ? 'rank' : 'suit',
     evalOn: Boolean(saved.evalOn),
@@ -114,6 +117,9 @@
       globalAiLevel: app.globalAiLevel,
       assistPolicy: app.assistPolicy,
       felt: app.felt,
+      shellTheme: app.shellTheme,
+      shellCustomColor: app.shellCustomColor,
+      sideWidth: app.sideWidth,
       fourColor: app.fourColor,
       sortMode: app.sortMode,
       evalOn: app.evalOn,
@@ -135,7 +141,7 @@
 
   function t(key, vars) {
     const dict = messages[app.lang] || messages.en;
-    let str = dict[key] != null ? dict[key] : (messages.en[key] != null ? messages.en[key] : key);
+    let str = dict[key] != null ? dict[key] : (messages.en[key] != null ? messages.en[key] : '');
     if (vars) {
       for (const [k, v] of Object.entries(vars)) {
         str = str.replaceAll('{' + k + '}', String(v));
@@ -171,6 +177,14 @@
       if (key.startsWith('help') && key !== 'help') renderBoldText(el, t(key));
       else el.textContent = t(key);
     }
+    const swatchKeys = { warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss', stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut' };
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const lbl = t(swatchKeys[btn.dataset.swatch] || 'shellWarm');
+      if (lbl) { btn.setAttribute('aria-label', lbl); btn.title = lbl; }
+    });
+    const sg = document.getElementById('helpShellSwatches'); if (sg) sg.setAttribute('aria-label', t('shellTheme'));
+    const cl = document.getElementById('helpShellColor')?.closest('.shell-swatch-custom'); if (cl) cl.title = t('shellCustom');
+    const ci = document.getElementById('helpShellColor'); if (ci) ci.setAttribute('aria-label', t('shellCustom'));
 
     const levelSel = document.getElementById('levelSelect');
     if (levelSel) {
@@ -233,6 +247,100 @@
     }, 1800);
   }
 
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger'];
+  function parseHexColor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+  }
+  function mixRgb(a, b, r) { return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, a[2] + (b[2] - a[2]) * r]; }
+  function relLum(rgb) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+  }
+  function contrastRatio(a, b) {
+    const l1 = relLum(a), l2 = relLum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = app.shellTheme || 'warm';
+    const customHex = parseHexColor(app.shellCustomColor) ? app.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) {
+        ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      }
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      root.dataset.shell = 'custom';
+      root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', rgbToHex(bg));
+      root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2));
+      root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink));
+      root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#254a3c');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f9f8');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+      metaBg = rgbToHex(bg);
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm';
+      root.dataset.themeTone = preset.tone;
+      metaBg = preset.bg;
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', metaBg);
+    const activeKey = theme === 'custom' ? 'custom' : (SHELL_PRESETS[theme] ? theme : 'warm');
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const on = btn.dataset.swatch === activeKey;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-checked', String(on));
+    });
+    const cw = document.getElementById('helpShellColor')?.closest('.shell-swatch-custom'); if (cw) cw.classList.toggle('active', activeKey === 'custom');
+    const ci = document.getElementById('helpShellColor'); if (ci) ci.value = customHex;
+  }
+  function trackerSuitColor(suit) {
+    if (app.fourColor) return ['var(--suit-club)', 'var(--suit-diamond)', 'var(--suit-red)', 'var(--suit-black)'][suit];
+    return suit === 1 || suit === 2 ? 'var(--suit-red)' : 'var(--suit-black)';
+  }
+  function clampSideWidth(w) {
+    const maxW = Math.min(640, Math.max(300, Math.floor((window.innerWidth || 1280) * 0.5)));
+    return Math.max(300, Math.min(maxW, Math.round(Number(w) || 336)));
+  }
+  function applySideWidth(w) {
+    const clamped = clampSideWidth(w);
+    app.sideWidth = clamped;
+    document.documentElement.style.setProperty('--side-w', clamped + 'px');
+    const res = document.getElementById('sideResizer');
+    if (res) {
+      res.setAttribute('aria-valuemax', String(Math.min(640, Math.max(300, Math.floor((window.innerWidth || 1280) * 0.5)))));
+      res.setAttribute('aria-valuenow', String(clamped));
+    }
+  }
   function setFelt(theme) {
     app.felt = ['pine', 'linen', 'navy', 'dark'].includes(theme) ? theme : 'pine';
     document.documentElement.dataset.felt = app.felt;
@@ -1381,7 +1489,7 @@
       const sh = document.createElement('div');
       sh.className = 'dm-suit' + (suit === 3 ? ' trump-row' : '');
       sh.textContent = suitSyms[suit];
-      sh.style.color = PC.suitColor(suit, app.fourColor);
+      sh.style.color = trackerSuitColor(suit);
       matrix.appendChild(sh);
 
       for (const face of faceMap) {
@@ -1421,7 +1529,7 @@
             const tg = document.createElement('span');
             tg.className = 'void-tag';
             tg.textContent = suitSyms[su];
-            tg.style.color = PC.suitColor(su, app.fourColor);
+            tg.style.color = trackerSuitColor(su);
             ss.appendChild(tg);
           }
         }
@@ -2105,6 +2213,48 @@
     // Appearance controls in Help dialog
     document.getElementById('helpFeltSelect').addEventListener('change', ev => { setFelt(ev.target.value); persist(); });
     document.getElementById('helpFourColor').addEventListener('change', ev => { setFourColor(ev.target.checked); persist(); renderAll(); });
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      btn.addEventListener('click', () => { app.shellTheme = btn.dataset.swatch; persist(); applyShellTheme(); });
+    });
+    const shellColorInp = document.getElementById('helpShellColor');
+    if (shellColorInp) {
+      shellColorInp.addEventListener('input', ev => {
+        app.shellTheme = 'custom';
+        app.shellCustomColor = ev.target.value;
+        persist();
+        applyShellTheme();
+      });
+    }
+    const resizer = document.getElementById('sideResizer');
+    if (resizer) {
+      let dragging = false;
+      const moveAt = clientX => {
+        const isRtl = document.documentElement.dir === 'rtl';
+        applySideWidth(isRtl ? clientX - 8 : window.innerWidth - clientX - 8);
+      };
+      resizer.addEventListener('pointerdown', e => {
+        if (window.innerWidth < 960) return;
+        dragging = true;
+        document.body.classList.add('resizing-side');
+        try { resizer.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+        e.preventDefault();
+      });
+      resizer.addEventListener('pointermove', e => { if (dragging) moveAt(e.clientX); });
+      const stopDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        document.body.classList.remove('resizing-side');
+        persist();
+      };
+      resizer.addEventListener('pointerup', stopDrag);
+      resizer.addEventListener('pointercancel', stopDrag);
+      resizer.addEventListener('dblclick', () => { applySideWidth(336); persist(); });
+      resizer.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') { applySideWidth(app.sideWidth + (document.documentElement.dir === 'rtl' ? -16 : 16)); persist(); e.preventDefault(); }
+        else if (e.key === 'ArrowRight') { applySideWidth(app.sideWidth + (document.documentElement.dir === 'rtl' ? 16 : -16)); persist(); e.preventDefault(); }
+      });
+      window.addEventListener('resize', () => applySideWidth(app.sideWidth));
+    }
 
     // Record IO dialog (#ioDialog)
     document.getElementById('ioBtn').addEventListener('click', () => {
@@ -2231,6 +2381,8 @@
   function init() {
     setFelt(app.felt);
     setFourColor(app.fourColor);
+    applyShellTheme();
+    applySideWidth(app.sideWidth);
     bindEvents();
 
     const params = new URLSearchParams(location.search);

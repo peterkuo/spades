@@ -100,6 +100,8 @@ async function openTab(targetUrl) {
   await c.ready;
   await c.send('Runtime.enable');
   await c.send('Page.enable');
+  await c.send('Browser.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
+  await c.send('Page.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
   return { client: c, id: info.id };
 }
 
@@ -179,6 +181,47 @@ try {
   assert.match(dInfo.fwdText, /前進/);
   assert.doesNotMatch(dInfo.fwdText, /重做/);
   assert.equal(dInfo.moreAppsHref, 'https://peterkuo.github.io/webApps/');
+
+  // Verify R163 shell swatches + dark-mode tracker separation + #language in Help + Online Lobby in Mode menu + resizer
+  await desk.client.eval(`document.getElementById('help').click()`);
+  await wait(120);
+  const darkCheck = await desk.client.eval(`(() => {
+    document.querySelector('#helpShellSwatches [data-swatch="pineDark"]').click();
+    const cs = getComputedStyle(document.documentElement);
+    const cellBg = getComputedStyle(document.querySelector('#deckMatrix .dm-cell.unseen')).backgroundColor;
+    const cardBg = document.querySelector('#playerHand svg.pcard-svg rect')?.getAttribute('fill');
+    return {
+      shell: document.documentElement.dataset.shell,
+      tone: document.documentElement.dataset.themeTone,
+      bg: cs.getPropertyValue('--bg').trim(),
+      suitRed: cs.getPropertyValue('--suit-red').trim(),
+      cellBg,
+      cardBg,
+      langInHelp: !!document.querySelector('#helpDialog #language'),
+      resizerOk: getComputedStyle(document.getElementById('sideResizer')).display !== 'none'
+    };
+  })()`);
+  assert.equal(darkCheck.shell, 'pineDark');
+  assert.equal(darkCheck.tone, 'dark');
+  assert.equal(darkCheck.bg, '#17211d');
+  assert.equal(darkCheck.suitRed, '#ff8c82');
+  assert.notEqual(darkCheck.cellBg, 'rgb(255, 255, 255)');
+  assert.equal(darkCheck.cardBg, '#fbfaf6');
+  assert.equal(darkCheck.langInHelp, true);
+  assert.equal(darkCheck.resizerOk, true);
+  await desk.client.eval(`document.querySelector('#helpShellSwatches [data-swatch="warm"]').click(); document.getElementById('helpDialog').close();`);
+  const lobbyCheck = await desk.client.eval(`(() => {
+    const homeP2P = [...document.querySelectorAll('.topbar button, .side-toolbar button')].some(b => /p2p|連線/i.test(b.textContent || ''));
+    document.getElementById('modeBtn').click();
+    const title = document.querySelector('#p2pLobbyBox .p2p-lobby-title')?.textContent || '';
+    document.querySelector('#modeSegRow [data-mode="p2p"]').click();
+    const vis = !document.getElementById('p2pLobbyBox').hidden;
+    document.getElementById('modeDialog').close();
+    return { homeP2P, title, vis };
+  })()`);
+  assert.equal(lobbyCheck.homeP2P, false);
+  assert.ok(lobbyCheck.title.includes('連線大廳'));
+  assert.equal(lobbyCheck.vis, true);
 
   // Verify #modeBadge button opens and closes #modeDialog
   await desk.client.eval(`document.getElementById('modeBadge').click()`);
