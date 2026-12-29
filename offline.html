@@ -1657,7 +1657,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -6548,7 +6548,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       }
       renderAll();
       clearTimeout(app.trickPauseTimer);
-      app.trickPauseTimer = setTimeout(() => {
+      const trickGame = app.game;
+      const pause = app.trickPauseTimer = setTimeout(() => {
+        if (app.trickPauseTimer !== pause || app.game !== trickGame) return;
         app.showingCompleteTrick = false;
         afterStateStep(true);
       }, 650);
@@ -6592,7 +6594,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     const vs = C.createVisibleState(app.game, seat);
     const delay = app.activePuzzle ? 360 : 280;
 
-    app.aiTimer = setTimeout(() => {
+    const scheduledGame = app.game;
+    const timer = app.aiTimer = setTimeout(() => {
+      if (app.aiTimer !== timer || app.game !== scheduledGame || app.spectating || (app.mode === 'p2p' && !app.isHost)) return;
       if (!app.game || app.showingCompleteTrick || app.curtainSeat !== null) return;
       if (app.game.turn !== seat || app.game.phase !== phaseSnap || app.game.roundNo !== roundSnap ||
           app.game.trickNo !== trickSnap || (app.game.seq || 0) !== seqSnap ||
@@ -6939,6 +6943,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
   }
 
   function closeP2P(silent) {
+    clearTimers();
+    app.showingCompleteTrick = false;
     for (const tm of app.reconnectTimers.values()) clearTimeout(tm);
     app.reconnectTimers.clear();
     if (app.transport) {

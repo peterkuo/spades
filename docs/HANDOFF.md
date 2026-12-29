@@ -82,3 +82,7 @@ node tools/test-e2e-edge.mjs
 - 公開清單一行介紹建議草稿（供總控窗口確認）：
   - 繁中：「經典 4 人 2v2 黑桃王叫墩吃墩撲克，支援 Nil／Blind Nil、沙包罰分、JJDD 大小鬼王牌流派、Lv.1–6 搭檔電腦與加密連線。」
   - 英文：「Classic 4-player 2v2 partnership Spades with Nil, Blind Nil, Sandbags, optional JJDD trump deck, Lv.1–6 AI, void tracker, and encrypted P2P.」
+
+## v005 回歸檢查
+
+切桌時撤銷單人 AI，防止舊局干預新局。R252 檢查局面與控制權，保留正常單人回合。

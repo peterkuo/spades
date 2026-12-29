@@ -713,7 +713,9 @@
       }
       renderAll();
       clearTimeout(app.trickPauseTimer);
-      app.trickPauseTimer = setTimeout(() => {
+      const trickGame = app.game;
+      const pause = app.trickPauseTimer = setTimeout(() => {
+        if (app.trickPauseTimer !== pause || app.game !== trickGame) return;
         app.showingCompleteTrick = false;
         afterStateStep(true);
       }, 650);
@@ -757,7 +759,9 @@
     const vs = C.createVisibleState(app.game, seat);
     const delay = app.activePuzzle ? 360 : 280;
 
-    app.aiTimer = setTimeout(() => {
+    const scheduledGame = app.game;
+    const timer = app.aiTimer = setTimeout(() => {
+      if (app.aiTimer !== timer || app.game !== scheduledGame || app.spectating || (app.mode === 'p2p' && !app.isHost)) return;
       if (!app.game || app.showingCompleteTrick || app.curtainSeat !== null) return;
       if (app.game.turn !== seat || app.game.phase !== phaseSnap || app.game.roundNo !== roundSnap ||
           app.game.trickNo !== trickSnap || (app.game.seq || 0) !== seqSnap ||
@@ -1104,6 +1108,8 @@
   }
 
   function closeP2P(silent) {
+    clearTimers();
+    app.showingCompleteTrick = false;
     for (const tm of app.reconnectTimers.values()) clearTimeout(tm);
     app.reconnectTimers.clear();
     if (app.transport) {
