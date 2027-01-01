@@ -1162,7 +1162,8 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 @media (prefers-reduced-motion: reduce) {
   .card-btn, .seat-chip, .bp-fill { transition: none !important; }
 }
-</style>
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1171,7 +1172,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Spades Classic</h1>
         <button id="modeBadge" type="button" class="mode-badge" aria-haspopup="dialog" data-text="modeSolo">Solo vs AI</button>
-        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v006 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1583,6 +1584,13 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
               <option value="dark" data-text="feltDark">Low-Glare Dark</option>
             </select>
           </label>
+          <label class="field-check"><span data-text="aiSpeed">AI speed</span>
+            <select id="helpAiSpeedSelect" class="ctrl-select">
+              <option value="slow" data-text="speedSlow">Slow (1.4s)</option>
+              <option value="normal" data-text="speedNormal">Normal (0.9s)</option>
+              <option value="fast" data-text="speedFast">Fast (0.45s)</option>
+            </select>
+          </label>
           <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
         </div>
         <div class="shell-theme-group">
@@ -1637,7 +1645,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
   </dialog>
@@ -1657,7 +1665,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v005';
+const RELEASE = 'v006';
 </script>
 <script>
 'use strict';
@@ -1860,6 +1868,10 @@ const _baseEn = {
   "feltLinen": "Warm Linen",
   "feltNavy": "Deep Navy",
   "feltDark": "Low-Glare Dark",
+  "aiSpeed": "AI speed",
+  "speedSlow": "Slow (1.4s)",
+  "speedNormal": "Normal (0.9s)",
+  "speedFast": "Fast (0.45s)",
   "fourColor": "4-Color suits (colorblind-friendly)",
   "applyStart": "Apply & Start",
   "cancel": "Cancel",
@@ -2044,7 +2056,7 @@ const _overrides = {
     "evalWinPct": "對 Lv.{n} 估計勝率",
     "evalRecBid": "推薦叫墩：{b}",
     "evalExpTricks": "預估吃墩：{v}",
-    "evalNilRisk": "Nil 安全率：{v}%",
+    "evalNilRisk": "零墩安全率：{v}%",
     "evalPartnerNilAlert": "隊友叫零 — 務必幫忙壓過高牌！",
     "evalBagAlert": "沙包警報（{b}/10）：盡量避免多吃超墩！",
     "evalBlindLook": "建議：先看手牌再正常叫墩。",
@@ -2114,6 +2126,10 @@ const _overrides = {
     "feltLinen": "暖麻米色",
     "feltNavy": "深海軍藍",
     "feltDark": "低對比暗色",
+    "aiSpeed": "電腦出牌速度",
+    "speedSlow": "慢（1.4秒）",
+    "speedNormal": "適中（0.9秒）",
+    "speedFast": "快（0.45秒）",
     "fourColor": "四色花色（色盲友善）",
     "applyStart": "套用並開局",
     "cancel": "取消",
@@ -5901,6 +5917,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     globalAiLevel: Math.max(1, Math.min(6, Number(saved.globalAiLevel) || 4)),
     assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'all',
     felt: ['pine', 'linen', 'navy', 'dark'].includes(saved.felt) ? saved.felt : 'pine',
+    aiSpeed: ['slow', 'normal', 'fast'].includes(saved.aiSpeed) ? saved.aiSpeed : 'normal',
     shellTheme: typeof saved.shellTheme === 'string' ? saved.shellTheme : 'warm',
     shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
     sideWidth: Number(saved.sideWidth) || 336,
@@ -5952,6 +5969,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       globalAiLevel: app.globalAiLevel,
       assistPolicy: app.assistPolicy,
       felt: app.felt,
+      aiSpeed: app.aiSpeed || 'normal',
       shellTheme: app.shellTheme,
       shellCustomColor: app.shellCustomColor,
       sideWidth: app.sideWidth,
@@ -6049,7 +6067,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       langSel.value = storage.get(LANG_KEY) ? app.lang : 'auto';
     }
 
-    const moreApps = document.getElementById('moreAppsLink');
+    const moreApps = document.getElementById('moreApps');
     if (moreApps) moreApps.setAttribute('aria-label', t('moreApps') + ' (opens in new tab)');
     const closeLabel = t('close');
     const resultCloseBtn = document.getElementById('resultCloseBtn');
@@ -6181,6 +6199,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     document.documentElement.dataset.felt = app.felt;
     const el = document.getElementById('helpFeltSelect');
     if (el) el.value = app.felt;
+    const sp = document.getElementById('helpAiSpeedSelect');
+    if (sp) sp.value = app.aiSpeed || 'normal';
   }
 
   function setFourColor(on) {
@@ -6549,11 +6569,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       renderAll();
       clearTimeout(app.trickPauseTimer);
       const trickGame = app.game;
-      const pause = app.trickPauseTimer = setTimeout(() => {
-        if (app.trickPauseTimer !== pause || app.game !== trickGame) return;
+      const finishPause = () => {
+        app.trickPauseTimer = null;
+        app.trickPauseRun = null;
+        setAiWaitingFlag(false);
+        if (app.game !== trickGame) return;
         app.showingCompleteTrick = false;
         afterStateStep(true);
-      }, 650);
+      };
+      app.trickPauseRun = finishPause;
+      setAiWaitingFlag(true);
+      const pause = app.trickPauseTimer = setTimeout(() => {
+        if (app.trickPauseTimer !== pause) return;
+        finishPause();
+      }, currentSpeedTiming().pause);
       return true;
     }
 
@@ -6575,8 +6604,47 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     scheduleTurnAdvance();
   }
 
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, pause: 1300 },
+    normal: { play: 900,  pause: 1000 },
+    fast:   { play: 450,  pause: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[app.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (app.trickPauseTimer && app.trickPauseRun) {
+      const fn = app.trickPauseRun;
+      clearTimeout(app.trickPauseTimer);
+      app.trickPauseTimer = null;
+      app.trickPauseRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    if (app.aiTimer && app.aiPendingRun) {
+      const fn = app.aiPendingRun;
+      clearTimeout(app.aiTimer);
+      app.aiTimer = null;
+      app.aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleTurnAdvance() {
     clearTimeout(app.aiTimer);
+    app.aiTimer = null;
+    app.aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!app.game || app.showingCompleteTrick || app.curtainSeat !== null) return;
     if (app.game.phase === 'round_end' || app.game.phase === 'match_end') return;
 
@@ -6592,11 +6660,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     const seqSnap = app.game.seq || 0;
     const epochSnap = app.game.controllerEpoch || 0;
     const vs = C.createVisibleState(app.game, seat);
-    const delay = app.activePuzzle ? 360 : 280;
+    const delay = currentSpeedTiming().play;
 
     const scheduledGame = app.game;
-    const timer = app.aiTimer = setTimeout(() => {
-      if (app.aiTimer !== timer || app.game !== scheduledGame || app.spectating || (app.mode === 'p2p' && !app.isHost)) return;
+    const runMove = () => {
+      app.aiTimer = null;
+      app.aiPendingRun = null;
+      setAiWaitingFlag(false);
+      if (app.game !== scheduledGame || app.spectating || (app.mode === 'p2p' && !app.isHost)) return;
       if (!app.game || app.showingCompleteTrick || app.curtainSeat !== null) return;
       if (app.game.turn !== seat || app.game.phase !== phaseSnap || app.game.roundNo !== roundSnap ||
           app.game.trickNo !== trickSnap || (app.game.seq || 0) !== seqSnap ||
@@ -6611,6 +6682,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         const card = AI.chooseCard(vs, lv);
         if (card >= 0) applyActionPlay(seat, card, false);
       }
+    };
+    app.aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    const timer = app.aiTimer = setTimeout(() => {
+      if (app.aiTimer !== timer) return;
+      runMove();
     }, delay);
   }
 
@@ -8053,6 +8130,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
 
     // Appearance controls in Help dialog
     document.getElementById('helpFeltSelect').addEventListener('change', ev => { setFelt(ev.target.value); persist(); });
+    const spEl = document.getElementById('helpAiSpeedSelect');
+    if (spEl) spEl.addEventListener('change', ev => { app.aiSpeed = ev.target.value; persist(); });
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', ev => {
+        if (ev.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     document.getElementById('helpFourColor').addEventListener('change', ev => { setFourColor(ev.target.checked); persist(); renderAll(); });
     document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
       btn.addEventListener('click', () => { app.shellTheme = btn.dataset.swatch; persist(); applyShellTheme(); });

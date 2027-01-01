@@ -148,7 +148,7 @@ try {
       handSvgCount: document.querySelectorAll('#playerHand svg.pcard-svg').length,
       undoText: document.getElementById('undoBtn')?.textContent,
       fwdText: document.getElementById('redoBtn')?.textContent,
-      moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
+      moreAppsHref: document.getElementById('moreApps')?.getAttribute('href'),
       firstSuitRow: document.querySelector('#deckMatrix .dm-suit')?.textContent,
       seat0, seat1, seat2, seat3, sb,
       modeBadgeTag: document.getElementById('modeBadge')?.tagName,

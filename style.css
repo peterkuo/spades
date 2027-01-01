@@ -1148,3 +1148,5 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 @media (prefers-reduced-motion: reduce) {
   .card-btn, .seat-chip, .bp-fill { transition: none !important; }
 }
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }

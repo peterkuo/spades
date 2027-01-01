@@ -66,6 +66,7 @@
     globalAiLevel: Math.max(1, Math.min(6, Number(saved.globalAiLevel) || 4)),
     assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'all',
     felt: ['pine', 'linen', 'navy', 'dark'].includes(saved.felt) ? saved.felt : 'pine',
+    aiSpeed: ['slow', 'normal', 'fast'].includes(saved.aiSpeed) ? saved.aiSpeed : 'normal',
     shellTheme: typeof saved.shellTheme === 'string' ? saved.shellTheme : 'warm',
     shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
     sideWidth: Number(saved.sideWidth) || 336,
@@ -117,6 +118,7 @@
       globalAiLevel: app.globalAiLevel,
       assistPolicy: app.assistPolicy,
       felt: app.felt,
+      aiSpeed: app.aiSpeed || 'normal',
       shellTheme: app.shellTheme,
       shellCustomColor: app.shellCustomColor,
       sideWidth: app.sideWidth,
@@ -214,7 +216,7 @@
       langSel.value = storage.get(LANG_KEY) ? app.lang : 'auto';
     }
 
-    const moreApps = document.getElementById('moreAppsLink');
+    const moreApps = document.getElementById('moreApps');
     if (moreApps) moreApps.setAttribute('aria-label', t('moreApps') + ' (opens in new tab)');
     const closeLabel = t('close');
     const resultCloseBtn = document.getElementById('resultCloseBtn');
@@ -346,6 +348,8 @@
     document.documentElement.dataset.felt = app.felt;
     const el = document.getElementById('helpFeltSelect');
     if (el) el.value = app.felt;
+    const sp = document.getElementById('helpAiSpeedSelect');
+    if (sp) sp.value = app.aiSpeed || 'normal';
   }
 
   function setFourColor(on) {
@@ -714,11 +718,20 @@
       renderAll();
       clearTimeout(app.trickPauseTimer);
       const trickGame = app.game;
-      const pause = app.trickPauseTimer = setTimeout(() => {
-        if (app.trickPauseTimer !== pause || app.game !== trickGame) return;
+      const finishPause = () => {
+        app.trickPauseTimer = null;
+        app.trickPauseRun = null;
+        setAiWaitingFlag(false);
+        if (app.game !== trickGame) return;
         app.showingCompleteTrick = false;
         afterStateStep(true);
-      }, 650);
+      };
+      app.trickPauseRun = finishPause;
+      setAiWaitingFlag(true);
+      const pause = app.trickPauseTimer = setTimeout(() => {
+        if (app.trickPauseTimer !== pause) return;
+        finishPause();
+      }, currentSpeedTiming().pause);
       return true;
     }
 
@@ -740,8 +753,47 @@
     scheduleTurnAdvance();
   }
 
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, pause: 1300 },
+    normal: { play: 900,  pause: 1000 },
+    fast:   { play: 450,  pause: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[app.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (app.trickPauseTimer && app.trickPauseRun) {
+      const fn = app.trickPauseRun;
+      clearTimeout(app.trickPauseTimer);
+      app.trickPauseTimer = null;
+      app.trickPauseRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    if (app.aiTimer && app.aiPendingRun) {
+      const fn = app.aiPendingRun;
+      clearTimeout(app.aiTimer);
+      app.aiTimer = null;
+      app.aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleTurnAdvance() {
     clearTimeout(app.aiTimer);
+    app.aiTimer = null;
+    app.aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!app.game || app.showingCompleteTrick || app.curtainSeat !== null) return;
     if (app.game.phase === 'round_end' || app.game.phase === 'match_end') return;
 
@@ -757,11 +809,14 @@
     const seqSnap = app.game.seq || 0;
     const epochSnap = app.game.controllerEpoch || 0;
     const vs = C.createVisibleState(app.game, seat);
-    const delay = app.activePuzzle ? 360 : 280;
+    const delay = currentSpeedTiming().play;
 
     const scheduledGame = app.game;
-    const timer = app.aiTimer = setTimeout(() => {
-      if (app.aiTimer !== timer || app.game !== scheduledGame || app.spectating || (app.mode === 'p2p' && !app.isHost)) return;
+    const runMove = () => {
+      app.aiTimer = null;
+      app.aiPendingRun = null;
+      setAiWaitingFlag(false);
+      if (app.game !== scheduledGame || app.spectating || (app.mode === 'p2p' && !app.isHost)) return;
       if (!app.game || app.showingCompleteTrick || app.curtainSeat !== null) return;
       if (app.game.turn !== seat || app.game.phase !== phaseSnap || app.game.roundNo !== roundSnap ||
           app.game.trickNo !== trickSnap || (app.game.seq || 0) !== seqSnap ||
@@ -776,6 +831,12 @@
         const card = AI.chooseCard(vs, lv);
         if (card >= 0) applyActionPlay(seat, card, false);
       }
+    };
+    app.aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    const timer = app.aiTimer = setTimeout(() => {
+      if (app.aiTimer !== timer) return;
+      runMove();
     }, delay);
   }
 
@@ -2218,6 +2279,15 @@
 
     // Appearance controls in Help dialog
     document.getElementById('helpFeltSelect').addEventListener('change', ev => { setFelt(ev.target.value); persist(); });
+    const spEl = document.getElementById('helpAiSpeedSelect');
+    if (spEl) spEl.addEventListener('change', ev => { app.aiSpeed = ev.target.value; persist(); });
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', ev => {
+        if (ev.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     document.getElementById('helpFourColor').addEventListener('change', ev => { setFourColor(ev.target.checked); persist(); renderAll(); });
     document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
       btn.addEventListener('click', () => { app.shellTheme = btn.dataset.swatch; persist(); applyShellTheme(); });
